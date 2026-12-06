@@ -183,6 +183,8 @@ canvas#art.picking{cursor:crosshair;outline:3px solid var(--accent);outline-offs
 .move-banner a{color:#1a1205;text-decoration:underline}.move-btns{display:flex;gap:6px}.move-banner .btn{background:#fff;color:#1a1205;border-color:#0002}#moveBanner #moveExport{background:#1a1205;color:#fff;border-color:#1a1205}#moveBanner #moveHide{background:#fff;color:#1a1205}
 .sub-tip{background:var(--panel2);border-radius:10px;padding:8px 10px;margin:8px 0}.sub-send{margin:8px 0}.sub-send label{cursor:pointer}
 .subreq{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.subreq:last-child{border-bottom:0}.subreq img.proof{width:180px;max-width:45%;border-radius:10px;border:1px solid var(--line);background:#000;cursor:zoom-in}.subreq .sr-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.subreq .sr-btns{display:flex;gap:6px;flex-wrap:wrap}.subreq .pby{display:flex;align-items:center;gap:8px;font-weight:650}.subreq .pby small{margin-left:5px;font-weight:400;color:var(--muted)}
+.team-add{display:flex;gap:8px;flex-wrap:wrap}.team-add input{flex:1;min-width:140px}.team-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.team-row:last-child{border-bottom:0}.team-row .tinfo{flex:1;min-width:0;display:flex;flex-direction:column}.team-row .tinfo small{color:var(--muted)}.team-row img.avatar{width:34px;height:34px;flex:none}.team-row select{width:auto;flex:none;max-width:130px}.team-add select{width:auto}
+.sub-sec h3{font-size:14px;margin:6px 0 4px}.sub-lock{background:var(--panel2);border-radius:10px;padding:10px;font-size:13px}
 .req-tag{font-size:11px;font-weight:700;color:var(--accent);margin-left:4px;white-space:nowrap}
 .om-req{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--accent);border-radius:999px;padding:2px 8px;margin-top:4px}
 .om-reqbox{display:flex;align-items:flex-start;gap:8px;margin:0 0 8px;font-size:13px;font-weight:600;cursor:pointer}.om-reqbox input{margin-top:2px;width:16px;height:16px;accent-color:var(--accent)}
@@ -656,6 +658,18 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area
   <div class="set-sec"><h3>Your cosmetics</h3><div id="cosAdminList" class="cos-admin"></div></div>
  </div>
 </div>
+<div class="install-backdrop cm-pop" id="teamPop" hidden role="dialog" aria-modal="true" aria-labelledby="teamTitle">
+ <div class="install-card set-card">
+  <div class="set-top"><h2 id="teamTitle">👑 Manage admins</h2><button type="button" class="btn small" id="teamClose" aria-label="Close">✕</button></div>
+  <div class="set-sec"><h3>Add or change someone</h3>
+   <div class="team-add"><input id="teamUser" type="text" maxlength="21" placeholder="@username" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <select id="teamRole"><option value="admin">🛡️ Admin</option><option value="trusted">⭐ Trusted admin</option><option value="player">Remove admin</option></select>
+    <button type="button" class="btn small primary" id="teamGo">Save</button></div>
+   <div class="note" id="teamMsg" style="min-height:18px;margin-top:6px"></div>
+   <p class="hint" style="margin:6px 0 0"><b>Admins</b> can do everything an admin can, but they can only check players' subscriber screenshots once their own has been approved. <b>Trusted admins</b> (close friends) can also check admins' screenshots.</p></div>
+  <div class="set-sec"><h3>Your team</h3><div id="teamList"></div></div>
+ </div>
+</div>
 <div class="install-backdrop cm-pop" id="subPop" hidden role="dialog" aria-modal="true" aria-labelledby="subTitle">
  <div class="install-card set-card">
   <div class="set-top"><h2 id="subTitle">📸 Subscriber requests</h2><button type="button" class="btn small" id="subClose" aria-label="Close">✕</button></div>
@@ -717,7 +731,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area
     <label><input type="checkbox" data-hide="trailer" checked> 🎬 Trailer button</label>
     <label><input type="checkbox" data-hide="notes" checked> 📝 Update notes</label>
    </div></div>
-  <div class="set-sec" id="setAdmin" hidden><h3>🛡️ Admin</h3><div class="set-btns"><button type="button" class="btn small" id="notifyAll">📣 Notify everyone</button><button type="button" class="btn small" id="subReqBtn">📸 Subscriber requests</button><button type="button" class="btn small" id="cosAddBtn">➕ Add a cosmetic</button></div></div>
+  <div class="set-sec" id="setAdmin" hidden><h3>🛡️ Admin</h3><div class="set-btns"><button type="button" class="btn small" id="notifyAll">📣 Notify everyone</button><button type="button" class="btn small" id="subReqBtn">📸 Subscriber requests</button><button type="button" class="btn small" id="teamBtn" hidden>👑 Manage admins</button><button type="button" class="btn small" id="cosAddBtn">➕ Add a cosmetic</button></div></div>
  </div>
 </div>
 <div class="install-backdrop" id="acctPop" hidden role="dialog" aria-modal="true" aria-labelledby="acctTitle">
@@ -738,7 +752,14 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area
 </div>
 <section class="notes" id="update-notes"><div class="notes-box">
  <h2>📝 Update notes</h2><p class="hint">What's new and what's been patched. Newest first.</p>
- <details class="release" open><summary>v138 <span class="tag new">New</span><span class="date" data-time="2026-12-06T15:57:10Z">6 Dec 2026</span></summary>
+ <details class="release" open><summary>v139 <span class="tag new">New</span><span class="date" data-time="2026-12-06T16:04:52Z">6 Dec 2026</span></summary>
+  <h3>Changed</h3>
+  <ul>
+   <li>🛡️ Admins have to prove they subscribed too: they send a screenshot like everyone else, and the owner or a trusted admin checks it. Admins can only check other people's screenshots once their own has been approved.</li>
+   <li>👑 Orangemonke can now choose admins and trusted admins straight from the site.</li>
+  </ul>
+ </details>
+ <details class="release"><summary>v138<span class="date" data-time="2026-12-06T15:57:10Z">6 Dec 2026</span></summary>
   <h3>Changed</h3>
   <ul>
    <li>⭐ The subscriber background now unlocks with a screenshot instead of a code. In 🖼️ Backgrounds → 🔒 Get the subscriber background, send a screenshot of Orangemonke's channel showing the Subscribed button. Once it's checked, the background unlocks on every device you sign in on.</li>
@@ -4144,8 +4165,8 @@ const SUPABASE_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/di
    if(fanOn&&fanReplyOn&&!(profile&&profile.is_admin))jobs.push(sb.from('fan_messages').select('id,reply,replied_at').eq('user_id',uid).not('reply','is',null).order('replied_at',{ascending:false}).limit(5).then(r=>{if(noFanReplyYet(r.error)||noFanYet(r.error))return;
     (r.data||[]).forEach(m=>out.push({id:'r'+m.id+(m.replied_at||''),t:m.replied_at,kind:'fanreply',text:m.reply}))}));
    // 📸 subscriber background: requests waiting (admins), or your request was checked (everyone else)
-   if(subOn&&profile&&profile.is_admin)jobs.push(sb.from('sub_requests').select('id,created_at').eq('status','pending').order('created_at',{ascending:false}).then(r=>{if(r.error){noSubYet(r.error);return}
-    const d=r.data||[];if(d.length)out.push({id:'s'+d[0].id,t:d[0].created_at,kind:'subreq',n:d.length})}));
+   if(subOn&&profile&&profile.is_admin)jobs.push(subPending().then(({rows})=>{if(!rows)return;const d=subMine(rows);
+    if(d.length){const newest=d[d.length-1];out.push({id:'s'+newest.id,t:newest.created_at,kind:'subreq',n:d.length})}}));
    else if(subOn)jobs.push(sb.from('sub_requests').select('id,status,decided_at').eq('user_id',uid).neq('status','pending').order('decided_at',{ascending:false}).limit(1).then(r=>{if(r.error){noSubYet(r.error);return}
     const m=(r.data||[])[0];if(m&&m.decided_at)out.push({id:'s'+m.id,t:m.decided_at,kind:m.status==='approved'?'subok':'subno'})}));
    await Promise.all(jobs.map(j=>j.catch(()=>{})));
@@ -4205,11 +4226,16 @@ const SUPABASE_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/di
  setInterval(()=>{if(document.visibilityState==='visible')touchSeen()},180000);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')touchSeen()});
  // ── 🔒 Subscriber background: send a screenshot of the channel, and an admin checks it ──
+ let roles=null; // {is_owner,is_trusted,is_verified} for you, or null before update-29
+ async function loadRoles(){roles=null;if(!me||!sb)return;const {data,error}=await sb.rpc('my_roles');if(!error&&data)roles=(Array.isArray(data)?data[0]:data)||{is_owner:false,is_trusted:false,is_verified:false};
+  $('teamBtn').hidden=!(roles&&roles.is_owner)}
+ const canCheckPlayers=()=>!roles||roles.is_owner||roles.is_trusted||roles.is_verified,canCheckAdmins=()=>!roles||roles.is_owner||roles.is_trusted;
  let subOn=true;const noSubYet=e=>e&&/sub_requests|sub-proofs|bucket not found|review_sub_request/i.test(e.message||'')&&(subOn=false,true); // before update-28
  const subMsg=t=>{$('subMsg').textContent=t};
  async function subStatus(){const lbl=$('subSendLbl'),txt=lbl.firstChild;
   if(!me){txt.textContent='👤 Sign in to send proof';lbl.hidden=false;subMsg('');return}
   txt.textContent='📸 Send proof';if(!sb||!subOn)return;
+  if(roles&&roles.is_owner){unlockSub();try{localStorage.setItem(SUB_KEY,'1')}catch(e){}buildBgGrid();$('subDone').textContent='👑 You get the subscriber background automatically, because it\'s your channel.';return}
   const {data,error}=await sb.from('sub_requests').select('status,created_at').eq('user_id',me.id).order('created_at',{ascending:false}).limit(10);
   if(error){noSubYet(error);return}
   const rows=data||[],last=rows[0];
@@ -4230,30 +4256,53 @@ const SUPABASE_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/di
   }catch(err){if(path)sb.storage.from('sub-proofs').remove([path]).catch(()=>{});lbl.hidden=false;
    subMsg(noSubYet(err)?"Sending screenshots isn't switched on yet. Try again soon!":/one_pending|duplicate/i.test(err.message||'')?'You already have a screenshot waiting to be checked.':err.message&&!err.code&&!err.status?err.message:friendly(err))}};
  // 🛡️ admins: check the screenshots. Each one is deleted as soon as it's approved or denied.
- async function subAdminCount(){if(!(profile&&profile.is_admin)||!subOn)return;
-  const {data,error}=await sb.from('sub_requests').select('id').eq('status','pending');if(error){noSubYet(error);return}
-  const n=(data||[]).length;$('subReqBtn').textContent='📸 Subscriber requests'+(n?' ('+n+')':'')}
+ // which waiting screenshots you can check (not your own; admins' ones only for the owner and trusted admins)
+ const subMine=rows=>rows.filter(r=>r.user_id!==me.id&&(r.profiles&&r.profiles.is_admin?canCheckAdmins():canCheckPlayers()));
+ async function subPending(){const {data,error}=await sb.from('sub_requests').select('id,created_at,image_path,user_id,profiles!sub_requests_user_id_fkey('+profileFields()+')').eq('status','pending').order('created_at');
+  if(error){noSubYet(error);return{error}}return{rows:data||[]}}
+ async function subAdminCount(){if(!(profile&&profile.is_admin)||!subOn||!me)return;const {rows}=await subPending();if(!rows)return;
+  const n=subMine(rows).length;$('subReqBtn').textContent='📸 Subscriber requests'+(n?' ('+n+')':'')}
+ function subRow(r,L,refresh){const row=el('div','subreq'),im=el('img','proof'),pr=r.profiles||{display_name:'Unknown',username:'?'};im.alt='Screenshot from '+pr.display_name;
+  if(r.image_path)sb.storage.from('sub-proofs').createSignedUrl(r.image_path,600).then(({data:u})=>{if(u&&u.signedUrl){im.src=u.signedUrl;im.title='Open full size';im.onclick=()=>window.open(u.signedUrl,'_blank','noopener')}});
+  const info=el('div','sr-info'),who=el('div','pby linkish');who.appendChild(avatarImg(pr.avatar_path));const nm=el('span',null,pr.display_name);nm.appendChild(el('small',null,'@'+pr.username));who.appendChild(nm);who.onclick=()=>openProfile(r.user_id);
+  info.append(who,el('small',null,'Sent '+ago(r.created_at)));
+  const btns=el('div','sr-btns'),ok=el('button','btn small primary','✅ Approve'),no=el('button','btn small','❌ Deny');ok.type=no.type='button';
+  const decide=async yes=>{ok.disabled=no.disabled=true;const {data:path,error}=await sb.rpc('review_sub_request',{p_id:r.id,p_ok:yes});
+   if(error){ok.disabled=no.disabled=false;return alert(String(error.message||'').replace(/^.*?:\s*/,'')||friendly(error))}
+   if(path)sb.storage.from('sub-proofs').remove([path]).catch(()=>{});row.remove();refresh();subAdminCount();loadInbox();subAdminList()};
+  ok.onclick=()=>decide(true);no.onclick=()=>decide(false);btns.append(ok,no);info.appendChild(btns);row.append(im,info);L.appendChild(row)}
  async function subAdminList(){const L=$('subList');L.textContent='Loading…';
-  const {data,error}=await sb.from('sub_requests').select('id,created_at,image_path,user_id,profiles!sub_requests_user_id_fkey('+profileFields()+')').eq('status','pending').order('created_at');
-  if(error){L.textContent=noSubYet(error)?'Run supabase/update-28-subscriber-proof.sql in Supabase first.':friendly(error);return}
-  L.innerHTML='';const empty=()=>{if(!L.children.length)L.textContent='No requests waiting. 🎉'};
-  for(const r of data||[]){const row=el('div','subreq'),im=el('img','proof'),pr=r.profiles||{display_name:'Unknown',username:'?'};im.alt='Screenshot from '+pr.display_name;
-   if(r.image_path)sb.storage.from('sub-proofs').createSignedUrl(r.image_path,600).then(({data:u})=>{if(u&&u.signedUrl){im.src=u.signedUrl;im.title='Open full size';im.onclick=()=>window.open(u.signedUrl,'_blank','noopener')}});
-   const info=el('div','sr-info'),who=el('div','pby linkish');who.appendChild(avatarImg(pr.avatar_path));const nm=el('span',null,pr.display_name);nm.appendChild(el('small',null,'@'+pr.username));who.appendChild(nm);who.onclick=()=>openProfile(r.user_id);
-   info.append(who,el('small',null,'Sent '+ago(r.created_at)));
-   const btns=el('div','sr-btns'),ok=el('button','btn small primary','✅ Approve'),no=el('button','btn small','❌ Deny');ok.type=no.type='button';
-   const decide=async yes=>{ok.disabled=no.disabled=true;const {data:path,error}=await sb.rpc('review_sub_request',{p_id:r.id,p_ok:yes});
-    if(error){ok.disabled=no.disabled=false;return alert(friendly(error))}
-    if(path)sb.storage.from('sub-proofs').remove([path]).catch(()=>{});row.remove();empty();subAdminCount();loadInbox()};
-   ok.onclick=()=>decide(true);no.onclick=()=>decide(false);btns.append(ok,no);info.appendChild(btns);row.append(im,info);L.appendChild(row)}
-  empty()}
+  const {rows,error}=await subPending();if(error){L.textContent=noSubYet(error)?'Run supabase/update-28-subscriber-proof.sql in Supabase first.':friendly(error);return}
+  L.innerHTML='';const others=rows.filter(r=>r.user_id!==me.id),admins=others.filter(r=>r.profiles&&r.profiles.is_admin),players=others.filter(r=>!(r.profiles&&r.profiles.is_admin));
+  const section=(title,list,allowed,lockText)=>{const sec=el('div','sub-sec');sec.appendChild(el('h3',null,title+(list.length?' ('+list.length+')':'')));const box=el('div');sec.appendChild(box);L.appendChild(sec);
+   const refresh=()=>{if(!box.children.length)box.appendChild(el('div','note','Nothing waiting. 🎉'))};
+   if(!allowed){if(list.length)box.appendChild(el('div','sub-lock',lockText));else refresh();return}
+   list.forEach(r=>subRow(r,box,refresh));refresh()};
+  if(roles&&canCheckAdmins())section('🛡️ Admins',admins,true,'');
+  section(roles?'👥 Players':'📸 Waiting',roles?players:others,canCheckPlayers(),"🔒 You can check these once you've proved you subscribed. Send your own screenshot in 🖼️ Backgrounds → 🔒 Get the subscriber background, and the owner or a trusted admin will check it.")}
+ async function teamList(){const L=$('teamList');L.textContent='Loading…';const {data,error}=await sb.rpc('admin_team');
+  if(error){L.textContent=/admin_team/.test(error.message||'')?'Run supabase/update-29-owner-and-admins.sql in Supabase first.':friendly(error);return}
+  L.innerHTML='';for(const a of data||[]){const row=el('div','team-row');row.appendChild(avatarImg(a.avatar_path));
+   const info=el('div','tinfo'),nm=el('b',null,a.display_name);info.appendChild(nm);
+   info.appendChild(el('small',null,'@'+a.username+' · '+(a.is_owner?'👑 Owner':a.is_trusted?'⭐ Trusted admin':'🛡️ Admin')));info.appendChild(el('small',null,a.is_verified?'✅ Proved they subscribed':'⏳ Hasn\'t proved they subscribed yet'));row.appendChild(info);
+   if(!a.is_owner){const sel=el('select');[['admin','🛡️ Admin'],['trusted','⭐ Trusted'],['player','Remove']].forEach(([v,t])=>{const o=el('option',null,t);o.value=v;sel.appendChild(o)});sel.value=a.is_trusted?'trusted':'admin';
+    sel.onchange=async()=>{if(sel.value==='player'&&!confirm('Remove '+a.display_name+' as an admin?')){sel.value=a.is_trusted?'trusted':'admin';return}
+     const {error}=await sb.rpc('set_role',{p_username:a.username,p_role:sel.value});$('teamMsg').textContent=error?String(error.message||'').replace(/^.*?:\s*/,''):'✅ Saved.';teamList()};row.appendChild(sel)}
+   L.appendChild(row)}}
+ $('teamBtn').onclick=()=>{$('setPop').hidden=true;$('teamPop').hidden=false;$('teamMsg').textContent='';$('teamUser').value='';teamList();$('teamUser').focus()};
+ $('teamClose').onclick=()=>{$('teamPop').hidden=true};
+ $('teamGo').onclick=async()=>{const u=$('teamUser').value.trim().replace(/^@/,''),role=$('teamRole').value,m=$('teamMsg');if(!u){m.textContent='Type their username.';return}
+  $('teamGo').disabled=true;const {data,error}=await sb.rpc('set_role',{p_username:u,p_role:role});$('teamGo').disabled=false;
+  if(error){m.textContent=/set_role/.test(error.message||'')&&/function/i.test(error.message||'')?'Run supabase/update-29-owner-and-admins.sql in Supabase first.':String(error.message||'').replace(/^.*?:\s*/,'');return}
+  m.textContent=role==='player'?'✅ '+data+' is no longer an admin.':'✅ '+data+' is now '+(role==='trusted'?'a trusted admin':'an admin')+'. They need to send a subscriber screenshot like everyone else.';$('teamUser').value='';teamList()};
+ $('teamUser').addEventListener('keydown',e=>{if(e.key==='Enter')$('teamGo').click()});
  function openSubAdmin(){$('setPop').hidden=true;$('subPop').hidden=false;$('subClose').focus();subAdminList()}
  $('subReqBtn').onclick=openSubAdmin;$('subClose').onclick=()=>{$('subPop').hidden=true;$('subList').innerHTML=''};
  async function setUser(user,quiet){
   const id=user?user.id:null;if(id===(me&&me.id)&&!quiet)return;me=user||null;profile=null;reported=new Set();rMine.clear();myLikes.clear();
   if(me){let pq=await sb.from('profiles').select(profileFields()).eq('id',me.id).maybeSingle();if(noPicsYet(pq.error))pq=await sb.from('profiles').select(profileFields()).eq('id',me.id).maybeSingle();profile=pq.data||null;
    const r=await sb.from('reports').select('post_id').eq('reporter_id',me.id);if(r.data)r.data.forEach(x=>reported.add(x.post_id))}
-  renderAcct();if(!quiet)loadPosts(true);if(cmPost)openComments(cmPost);linkPush();inboxUser();touchSeen();subStatus();subAdminCount();if(!quiet&&me)setTimeout(checkMyBadges,3000);
+  renderAcct();if(!quiet)loadPosts(true);if(cmPost)openComments(cmPost);linkPush();touchSeen();loadRoles().then(()=>{subStatus();subAdminCount();inboxUser()});if(!quiet&&me)setTimeout(checkMyBadges,3000);
  }
  function renderAcct(){
   const bar=$('acctBar');bar.innerHTML='';$('hdrSignIn').hidden=!!me||LIVE;
