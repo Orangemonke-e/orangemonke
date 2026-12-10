@@ -208,7 +208,11 @@ canvas#art.picking{cursor:crosshair;outline:3px solid var(--accent);outline-offs
 .draw-btn{margin-top:8px;width:100%}
 .sb-bars{display:flex;flex-direction:column}.sb-bar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:9px 16px;background:var(--accent);color:#1a1205;font-weight:650;text-align:center}.sb-bar a{text-decoration:none}
 .sb-fx{position:fixed;inset:0;z-index:70;pointer-events:none}
-.sb-card{max-width:720px}.sb-work{display:flex;flex-direction:column;gap:14px;margin:12px 0}
+.sb-card{max-width:720px}
+.sb-card-row{border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;background:var(--panel2)}.sb-card-row.off{opacity:.65}
+.sb-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sb-name{flex:1;min-width:160px;font-weight:700;background:transparent;border:1px dashed transparent;border-radius:8px;padding:4px 6px;color:var(--text);font:inherit;font-weight:700}.sb-name:hover,.sb-name:focus{border-color:var(--line);outline:none}
+.sb-badge{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap}.sb-badge.live{background:#1f8f4e33;color:#3ccf7a}.sb-badge.changed{background:#f5a62333;color:#f5a623}.sb-badge.new{background:#2787e833;color:#5aa8ff}.sb-badge.paused{background:#88888833;color:var(--muted)}
+.sb-say{font-weight:650;font-size:14px}.sb-say2{font-size:13px;color:var(--muted);overflow-wrap:anywhere}.sb-card-btns{display:flex;gap:6px;flex-wrap:wrap}.sb-gone{color:#f5a623}.sb-work{display:flex;flex-direction:column;gap:14px;margin:12px 0}
 .sb-script{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
 .sb-blk{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;color:#fff;font-size:14px;position:relative;max-width:100%}
 .sb-blk b{font-size:12px;letter-spacing:.5px}.sb-blk select,.sb-blk input{font:inherit;font-size:13px;padding:4px 8px;border-radius:8px;border:0;background:#fff;color:#222;max-width:100%}.sb-blk input[type=color]{width:42px;height:30px;padding:2px}
@@ -846,7 +850,13 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area
 </div>
 <section class="notes" id="update-notes"><div class="notes-box">
  <h2>📝 Update notes</h2><p class="hint">What's new and what's been patched. Newest first.</p>
- <details class="release" open><summary>v140 <span class="tag new">New</span><span class="date" data-time="2026-12-10T22:37:09Z">10 Dec 2026</span></summary>
+ <details class="release" open><summary>v141 <span class="tag new">New</span><span class="date" data-time="2026-12-10T22:54:45Z">10 Dec 2026</span></summary>
+  <h3>Changed</h3>
+  <ul>
+   <li>🧩 Site blocks shows all of Orangemonke's scripts as a list, each with a plain-words summary and whether it's live or still waiting to be published. Scripts can be named, paused without deleting them, and edited one at a time.</li>
+  </ul>
+ </details>
+ <details class="release"><summary>v140<span class="date" data-time="2026-12-10T22:37:09Z">10 Dec 2026</span></summary>
   <h3>Added</h3>
   <ul>
    <li>🎨 Drawing studio: draw your own items and backgrounds right on top of the monke, so you can see exactly where they'll go. Find it under 🖼️ Backgrounds and 🧸 Your own items.</li>
@@ -4354,7 +4364,7 @@ function sbDo(a,from){if(!a||typeof a!=='object')return;const limit=['open','fir
   if(a.t==='randombg'){const ok=BGS.filter(g=>bgAllowed(g)&&!g.only&&g.id!=='subscriber');bgStyle=ok[Math.floor(Math.random()*ok.length)].id}
   buildBgGrid();draw()}}
 let sbScripts=[];
-function sbRun(t,match){for(const s of sbScripts.slice(0,30)){const w=s&&s.when||{};if(w.t!==t)continue;if(match&&!match(w))continue;(Array.isArray(s.do)?s.do:[]).slice(0,10).forEach(a=>sbDo(a,t))}}
+function sbRun(t,match){for(const s of sbScripts.slice(0,30)){const w=s&&s.when||{};if(s.off||w.t!==t)continue;if(match&&!match(w))continue;(Array.isArray(s.do)?s.do:[]).slice(0,10).forEach(a=>sbDo(a,t))}}
 async function sbLoad(){if(LIVE)return;let rows=null;
  try{const r=await fetch(GALLERY.url+'/rest/v1/site_blocks?select=slot,data',{headers:{apikey:GALLERY.key}});if(r.ok)rows=await r.json()}catch(e){}
  if(!Array.isArray(rows))return;const pick=s=>(rows.find(r=>r.slot===s)||{}).data;const d=EARLY?(pick('draft')||pick('live')):pick('live');
@@ -4643,35 +4653,58 @@ const SUPABASE_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/di
   if(o.t==='colour'){if(!o.c)o.c='#ff6a00';put(sbInput('color',o.c,v=>{o.c=v}))}
   if(o.t==='starthat')put(sbSelect(sbHats(),o.v,v=>{o.v=v}));
   if(o.t==='startbg')put(sbSelect(sbBgs(),o.v,v=>{o.v=v}))}
+ let sbLive=[],sbOpen=new Set();
+ const sbId=()=>Math.random().toString(36).slice(2,10);
+ const sbCore=x=>JSON.stringify({when:x.when,do:x.do,off:!!x.off,name:x.name||''});
+ const sbFmt=d=>{if(!/^\d{4}-\d\d-\d\d$/.test(d||''))return'?';const [y,m,dd]=d.split('-');return +dd+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m-1]};
+ const sbOpt=(list,v)=>(list.find(o=>o[0]===v)||[,v||'?'])[1];
+ function sbSay(x){const w=x.when||{},q=t=>'“'+sbText(t,60)+(String(t||'').length>60?'…':'')+'”';
+  const when=w.t==='date'?'it\'s '+sbFmt(w.from)+' – '+sbFmt(w.to)+(w.yearly?' (every year)':' '+(w.from||'').slice(0,4)):w.t==='hat'?'someone picks '+sbOpt(sbHats(),w.v):(SB.WHEN[w.t]||{t:'?'}).t;
+  const dos=(x.do||[]).map(a=>a.t==='msg'?'show a message '+q(a.text):a.t==='popup'?'show a pop-up '+q(a.text):a.t==='link'?'show a button '+q(a.text)+' → '+sbText(a.url,50):a.t==='fx'?'turn on '+({snow:'❄️ snow',confetti:'🎉 confetti',bananas:'🍌 bananas'}[a.kind]||'an effect')
+   :a.t==='colour'?'start new visitors with the colour '+(a.c||''):a.t==='starthat'?'start new visitors with '+sbOpt(sbHats(),a.v):a.t==='startbg'?'start new visitors with the '+sbOpt(sbBgs(),a.v)+' background':a.t==='randombg'?'give new visitors a random background':'?');
+  return['WHEN '+when,dos.length?'→ '+dos.join(', '):'→ (no DO blocks yet)']}
+ function sbStatus(x){const L=sbLive.find(l=>l.id&&l.id===x.id)||sbLive.find(l=>sbCore(l)===sbCore(x));
+  if(L&&sbCore(L)===sbCore(x))return['live','✅ Live'];return L?['changed','✏️ Changed, not published yet']:['new','🆕 Not published yet']}
+ function sbBlocks(sc,s,si){ // the WHEN and DO blocks of one script
+  const wb=sbEl('div','sb-blk sb-when'),wp=sbEl('span','sb-params');wb.appendChild(sbEl('b',null,'WHEN'));
+  wb.appendChild(sbSelect(Object.entries(SB.WHEN).map(([k,v])=>[k,v.t]),s.when.t,v=>{if(s.when.t!==v){s.when={t:v};sbRender()}}));
+  sbParams(wp,s.when,'when');wb.appendChild(wp);const [q,h]=sbHelp(wb,SB.WHEN[s.when.t].help);wb.appendChild(q);sc.append(wb,h);
+  s.do.forEach((a,ai)=>{const db=sbEl('div','sb-blk sb-do'),dp=sbEl('span','sb-params');db.appendChild(sbEl('b',null,'DO'));
+   db.appendChild(sbSelect(Object.entries(SB.DO).map(([k,v])=>[k,v.t]),a.t,v=>{if(a.t!==v){for(const k in a)delete a[k];a.t=v;sbRender()}}));
+   sbParams(dp,a,'do');db.appendChild(dp);const [q2,h2]=sbHelp(db,SB.DO[a.t].help);
+   const up=sbEl('button','sb-x','⬆️');up.type='button';up.title='Move up';up.disabled=!ai;up.onclick=()=>{[s.do[ai-1],s.do[ai]]=[s.do[ai],s.do[ai-1]];sbRender()};
+   const dx=sbEl('button','sb-x','🗑️');dx.type='button';dx.title='Delete this block';dx.onclick=()=>{s.do.splice(ai,1);sbRender()};
+   db.append(q2,up,dx);sc.append(db,h2)});
+  const add=sbEl('button','btn small sb-add','＋ Add a DO block');add.type='button';add.disabled=s.do.length>=10;add.onclick=()=>{s.do.push({t:'msg',text:''});sbRender()};sc.appendChild(add)}
  function sbRender(){const W=$('sbWork');W.innerHTML='';
-  if(!sbDraft.length)W.appendChild(sbEl('div','note','No blocks yet. Press “＋ Add a WHEN block” to start a script.'));
-  sbDraft.forEach((s,si)=>{const sc=sbEl('div','sb-script');
-   // WHEN
-   const wb=sbEl('div','sb-blk sb-when'),wp=sbEl('span','sb-params');wb.appendChild(sbEl('b',null,'WHEN'));
-   wb.appendChild(sbSelect(Object.entries(SB.WHEN).map(([k,v])=>[k,v.t]),s.when.t,v=>{if(s.when.t!==v){s.when={t:v};sbRender()}}));
-   sbParams(wp,s.when,'when');wb.appendChild(wp);const [q,h]=sbHelp(wb,SB.WHEN[s.when.t].help);
-   const del=sbEl('button','sb-x','🗑️');del.type='button';del.title='Delete this whole script';del.onclick=()=>{if(confirm('Delete this script and its blocks?')){sbDraft.splice(si,1);sbRender()}};
-   wb.append(q,del);sc.append(wb,h);
-   // DO blocks
-   s.do.forEach((a,ai)=>{const db=sbEl('div','sb-blk sb-do'),dp=sbEl('span','sb-params');db.appendChild(sbEl('b',null,'DO'));
-    db.appendChild(sbSelect(Object.entries(SB.DO).map(([k,v])=>[k,v.t]),a.t,v=>{if(a.t!==v){for(const k in a)delete a[k];a.t=v;sbRender()}}));
-    sbParams(dp,a,'do');db.appendChild(dp);const [q2,h2]=sbHelp(db,SB.DO[a.t].help);
-    const up=sbEl('button','sb-x','⬆️');up.type='button';up.title='Move up';up.disabled=!ai;up.onclick=()=>{[s.do[ai-1],s.do[ai]]=[s.do[ai],s.do[ai-1]];sbRender()};
-    const dx=sbEl('button','sb-x','🗑️');dx.type='button';dx.title='Delete this block';dx.onclick=()=>{s.do.splice(ai,1);sbRender()};
-    db.append(q2,up,dx);sc.append(db,h2)});
-   const add=sbEl('button','btn small sb-add','＋ Add a DO block');add.type='button';add.disabled=s.do.length>=10;add.onclick=()=>{s.do.push({t:'msg',text:''});sbRender()};sc.appendChild(add);
-   W.appendChild(sc)});
+  if(!sbDraft.length)W.appendChild(sbEl('div','note','No scripts yet. Press “＋ Add a WHEN block” to start one.'));
+  sbDraft.forEach((s,si)=>{const card=sbEl('div','sb-card-row'+(s.off?' off':'')),head=sbEl('div','sb-head'),[st,stT]=sbStatus(s);
+   const nm=sbEl('input','sb-name');nm.type='text';nm.maxLength=40;nm.placeholder='Script '+(si+1)+' (tap to name it)';nm.value=s.name||'';nm.oninput=()=>{s.name=nm.value.slice(0,40)};nm.onchange=()=>sbRender();
+   const badge=sbEl('span','sb-badge '+st,stT);badge.dataset.i=si;
+   head.append(nm,badge);if(s.off)head.appendChild(sbEl('span','sb-badge paused','⏸️ Paused'));card.appendChild(head);
+   const [l1,l2]=sbSay(s);card.append(sbEl('div','sb-say',l1),sbEl('div','sb-say2',l2));
+   const btns=sbEl('div','sb-card-btns'),open=sbOpen.has(s.id);
+   const ed=sbEl('button','btn small'+(open?' primary':''),open?'✔️ Done editing':'✏️ Edit');ed.type='button';ed.onclick=()=>{open?sbOpen.delete(s.id):sbOpen.add(s.id);sbRender()};
+   const pz=sbEl('button','btn small',s.off?'▶️ Turn on':'⏸️ Pause');pz.type='button';pz.title=s.off?'Make this script run again':'Stop this script without deleting it';pz.onclick=()=>{s.off=!s.off;sbRender()};
+   const del=sbEl('button','btn small','🗑️ Delete');del.type='button';del.onclick=()=>{if(confirm('Delete '+(s.name?'“'+s.name+'”':'this script')+'?')){sbDraft.splice(si,1);sbRender()}};
+   btns.append(ed,pz,del);card.appendChild(btns);
+   if(open){const sc=sbEl('div','sb-script');sbBlocks(sc,s,si);card.appendChild(sc)}
+   W.appendChild(card)});
+  const gone=sbLive.filter(l=>!sbDraft.some(x=>(l.id&&x.id===l.id)||sbCore(x)===sbCore(l)));
+  if(gone.length)W.appendChild(sbEl('div','note sb-gone','🗑️ '+gone.length+' live script'+(gone.length===1?'':'s')+' will be removed when you publish: '+gone.map(g=>g.name||sbSay(g)[0]).join(' · ')));
   $('sbAddWhen').disabled=sbDraft.length>=30}
- $('sbAddWhen').onclick=()=>{sbDraft.push({when:{t:'open'},do:[{t:'msg',text:''}]});sbRender();const W=$('sbWork');W.lastChild.scrollIntoView({block:'nearest'})};
+ $('sbAddWhen').onclick=()=>{const s={id:sbId(),when:{t:'open'},do:[{t:'msg',text:''}]};sbDraft.push(s);sbOpen.add(s.id);sbRender();const W=$('sbWork');W.lastChild.scrollIntoView({block:'nearest'})};
  const sbM=t=>{$('sbMsg').textContent=t};
  const sbErr=e=>/save_site_blocks|publish_site_blocks|site_blocks/.test(e.message||'')&&/function|relation|schema/i.test(e.message||'')?'Run supabase/update-30-site-blocks.sql in Supabase first.':String(e.message||'').replace(/^.*?:\s*/,'')||friendly(e);
  async function sbSave(){const {error}=await sb.rpc('save_site_blocks',{p_data:sbDraft});if(error){sbM('❌ '+sbErr(error));return false}return true}
  $('sbSave').onclick=async()=>{sbM('Saving…');if(await sbSave())sbM(EARLY?'💾 Saved. Reload this page to try it here. Only you see it until you publish.':'💾 Saved as a draft. Open the 🧪 early access page to try it. Only you see it until you publish.')};
  $('sbPublish').onclick=async()=>{if(!confirm('Publish these blocks for everyone?'))return;sbM('Publishing…');if(!await sbSave())return;
-  const {error}=await sb.rpc('publish_site_blocks');sbM(error?'❌ '+sbErr(error):'🚀 Published! Everyone gets these blocks the next time they open the site.')};
- $('sbBtn').onclick=async()=>{$('setPop').hidden=true;$('sbEdPop').hidden=false;sbM('Loading…');$('sbWork').innerHTML='';
-  let d=null;try{const r=await fetch(GALLERY.url+'/rest/v1/site_blocks?select=slot,data',{headers:{apikey:GALLERY.key}});if(r.ok){const rows=await r.json();const f=s=>(rows.find(x=>x.slot===s)||{}).data;d=f('draft')||f('live')}}catch(e){}
-  sbDraft=(Array.isArray(d)?d:[]).filter(s=>s&&s.when&&SB.WHEN[s.when.t]).map(s=>({when:{...s.when},do:(Array.isArray(s.do)?s.do:[]).filter(a=>a&&SB.DO[a.t]).map(a=>({...a}))}));
+  const {error}=await sb.rpc('publish_site_blocks');if(!error){sbLive=JSON.parse(JSON.stringify(sbDraft));sbRender()}sbM(error?'❌ '+sbErr(error):'🚀 Published! Everyone gets these blocks the next time they open the site.')};
+ const sbClean=d=>(Array.isArray(d)?d:[]).filter(x=>x&&x.when&&SB.WHEN[x.when.t]).map(x=>({id:typeof x.id==='string'?x.id.slice(0,12):'',name:sbText(x.name,40),off:!!x.off,when:{...x.when},do:(Array.isArray(x.do)?x.do:[]).filter(a=>a&&SB.DO[a.t]).map(a=>({...a}))}));
+ $('sbBtn').onclick=async()=>{$('setPop').hidden=true;$('sbEdPop').hidden=false;sbM('Loading…');$('sbWork').innerHTML='';sbOpen=new Set();
+  let rows=[];try{const r=await fetch(GALLERY.url+'/rest/v1/site_blocks?select=slot,data',{headers:{apikey:GALLERY.key}});if(r.ok)rows=await r.json()}catch(e){}
+  const f=x=>(rows.find(r=>r.slot===x)||{}).data;sbLive=sbClean(f('live'));sbDraft=sbClean(f('draft')||f('live'));
+  sbDraft.forEach(x=>{if(!x.id){const L=sbLive.find(l=>!l.id&&sbCore(l)===sbCore(x));x.id=sbId();if(L)L.id=x.id}}); // older scripts had no id
   sbM('');sbRender()};
  $('sbClose').onclick=()=>{$('sbEdPop').hidden=true};
  function openSubAdmin(){$('setPop').hidden=true;$('subPop').hidden=false;$('subClose').focus();subAdminList()}
