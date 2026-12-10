@@ -2699,7 +2699,10 @@ const LIVE=document.documentElement.classList.contains('live-mode'); // index.ht
 const EARLY=/\/early-access(\.html)?$/i.test(location.pathname)&&!LIVE;
 if(EARLY){document.getElementById('eaGate').hidden=false;document.getElementById('eaBar').hidden=false; // shown from the start so the page doesn't jump
  const m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m);
- const v=/<details class="release"[^>]*><summary>(v\d+)/.exec(document.documentElement.outerHTML);document.getElementById('eaVer').textContent=v?v[1]+' (not live yet)':'not live yet'}
+ const v=/<details class="release"[^>]*><summary>(v\d+)/.exec(document.documentElement.outerHTML);document.getElementById('eaVer').textContent=v?v[1]+' (not live yet)':'not live yet';
+ // already approved? then say so (the live site is index.html next to this page)
+ if(v)fetch('./?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/<details class="release"[^>]*><summary>(v\d+)/.exec(t);
+  if(m&&m[1]===v[1]){document.getElementById('eaVer').textContent=v[1]+' (same as the live site)';const b=document.getElementById('eaBar');b.childNodes.forEach(n=>{if(n.nodeType===3&&/Only you can see this/.test(n.textContent))n.textContent=' · Nothing new waiting for approval. '})}}).catch(()=>{})}
 const controls=['base','fur','face','eyes','plainEyes','background','transparent','hat','hatColor','banana','bandana','fingerpainter','dog','headphones','haloColor','glowColor','glow','outline','outlineColor','name'];
 controls.forEach(id=>$(id).addEventListener('input',draw));
 $('outline').addEventListener('input',()=> $('outlineVal').textContent=$('outline').value);
