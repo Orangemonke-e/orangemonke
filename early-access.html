@@ -206,6 +206,18 @@ canvas#art.picking{cursor:crosshair;outline:3px solid var(--accent);outline-offs
 .st-layer canvas{width:36px;height:36px;border-radius:6px;background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 50%/8px 8px;flex:none}.st-layer span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st-layer button{border:0;background:none;font-size:16px;cursor:pointer}
 @media(max-width:820px){.st-body{grid-template-columns:52px 1fr;grid-template-rows:1fr auto}.st-side{grid-column:1/-1;max-height:38vh;border-left:0;border-top:1px solid var(--line)}}
 .draw-btn{margin-top:8px;width:100%}
+.sb-bars{display:flex;flex-direction:column}.sb-bar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:9px 16px;background:var(--accent);color:#1a1205;font-weight:650;text-align:center}.sb-bar a{text-decoration:none}
+.sb-fx{position:fixed;inset:0;z-index:70;pointer-events:none}
+.sb-card{max-width:720px}.sb-work{display:flex;flex-direction:column;gap:14px;margin:12px 0}
+.sb-script{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.sb-blk{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;color:#fff;font-size:14px;position:relative;max-width:100%}
+.sb-blk b{font-size:12px;letter-spacing:.5px}.sb-blk select,.sb-blk input{font:inherit;font-size:13px;padding:4px 8px;border-radius:8px;border:0;background:#fff;color:#222;max-width:100%}.sb-blk input[type=color]{width:42px;height:30px;padding:2px}
+.sb-text{min-width:180px}.sb-params{display:contents}.sb-chk{display:flex;gap:4px;align-items:center}
+.sb-when{background:#ffab19;border-radius:18px 18px 10px 10px;color:#3a2600}.sb-do{background:#9966ff;margin-left:18px}
+.sb-do::before{content:'';position:absolute;left:14px;top:-5px;width:18px;height:6px;border-radius:0 0 4px 4px;background:inherit}
+.sb-q,.sb-x{border:0;background:#ffffff40;border-radius:8px;cursor:pointer;font-size:14px;padding:3px 6px}.sb-x:disabled{opacity:.4}
+.sb-help{margin-left:18px;font-size:13px;background:var(--panel2);border-radius:8px;padding:6px 10px;max-width:560px}
+.sb-add{margin-left:18px;margin-top:4px}.sb-foot{position:sticky;bottom:0;background:inherit}
 .req-tag{font-size:11px;font-weight:700;color:var(--accent);margin-left:4px;white-space:nowrap}
 .om-req{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--accent);border-radius:999px;padding:2px 8px;margin-top:4px}
 .om-reqbox{display:flex;align-items:flex-start;gap:8px;margin:0 0 8px;font-size:13px;font-weight:600;cursor:pointer}.om-reqbox input{margin-top:2px;width:16px;height:16px;accent-color:var(--accent)}
@@ -397,6 +409,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area
  <p id="eaText">This is the next version of Monke Icon Maker, for Orangemonke to try before it goes live.</p>
  <div class="ea-btns"><button type="button" class="btn primary" id="eaSignIn">👤 Sign in</button><a class="btn" href="./">Go to Monke Icon Maker</a></div></div></div>
 <div class="ea-bar" id="eaBar" hidden role="status">🧪 <b>Early access</b> · <span id="eaVer"></span> · Only you can see this until you approve it. <a href="./">Open the live site</a></div>
+<div class="sb-bars" id="sbBars"></div>
 <div class="move-banner" id="moveBanner" hidden role="region" aria-label="We're moving"><span>🏠 <b>Monke Icon Maker is moving to <a href="https://orangemonke.co.uk" target="_blank" rel="noopener">orangemonke.co.uk</a> soon!</b> Your saved presets won't come with it, so export them now and import them on the new site.</span><div class="move-btns"><button type="button" class="btn small primary" id="moveExport">📤 Export my presets</button><button type="button" class="btn small" id="moveHide" aria-label="Hide this message for a day">✕</button></div></div>
 <header><div class="brand"><div class="logo"><img src="data:image/png;base64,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" alt="Monke Icon Maker logo"></div><div><h1>Monke Icon Maker</h1><div class="sub">Build your own Gorilla Tag-style YouTube icon</div></div></div><div class="head-right"><button type="button" class="btn small primary" id="hdrSignIn" hidden title="Sign in or create an account to share icons, like and comment">👤 Sign in</button><button type="button" class="btn small inbox-btn" id="inboxBtn" hidden aria-label="Notifications" aria-haspopup="dialog" title="Notifications">🔔<span class="inbox-count" id="inboxCount" hidden></span></button><button type="button" class="btn small" id="trailerBtn">🎬 Trailer</button><a class="btn small yt-btn" href="https://www.youtube.com/channel/UCyc3PUGt2rLLPSFnSWt7rmg" target="_blank" rel="noopener" title="Open my YouTube channel in a new tab"><span class="yt-play" aria-hidden="true"></span>YouTube</a><button type="button" class="btn small" id="omBtn" aria-haspopup="dialog" title="Send a message to Orangemonke">💬 Talk to Orangemonke</button><button type="button" class="btn small set-btn" id="setBtn" aria-haspopup="dialog" title="Settings">⚙️ Settings</button><div class="badge">CUSTOMISE YOUR MONKE</div></div></header>
 <main>
@@ -783,6 +796,18 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area
   </div>
  </div>
 </div>
+<div class="install-backdrop cm-pop" id="sbEdPop" hidden role="dialog" aria-modal="true" aria-labelledby="sbTitle">
+ <div class="install-card set-card sb-card">
+  <div class="set-top"><h2 id="sbTitle">🧩 Site blocks</h2><button type="button" class="btn small" id="sbClose" aria-label="Close">✕</button></div>
+  <div class="set-sec"><p class="hint" style="margin:0">Snap blocks together to control the site. Each script starts with a yellow <b>WHEN</b> block, and the purple <b>DO</b> blocks under it happen when it does. Tap ❓ on any block to see what it does.</p>
+   <div id="sbWork" class="sb-work"></div>
+   <button type="button" class="btn small sb-add-when" id="sbAddWhen">＋ Add a WHEN block</button></div>
+  <div class="set-sec sb-foot"><div class="note" id="sbMsg" style="min-height:18px"></div>
+   <div class="install-btns"><button type="button" class="btn" id="sbSave">💾 Save and try it</button><button type="button" class="btn primary" id="sbPublish">🚀 Publish to everyone</button></div>
+   <p class="hint" style="margin:6px 0 0">“Save and try it” only changes the 🧪 early access page, so you can test your blocks first. “Publish” makes them run for everyone.</p></div>
+ </div>
+</div>
+<div class="install-backdrop cm-pop" id="sbPopup" hidden role="dialog" aria-modal="true"><div class="install-card" style="text-align:center"><p id="sbPopupText" style="font-size:16px;margin:4px 0 14px;white-space:pre-wrap"></p><button type="button" class="btn primary" id="sbPopupOk">OK</button></div></div>
 <div class="upd-bar" id="updBar" hidden role="status"><span id="updText">🆕 A new update is out!</span><button type="button" class="btn small primary" id="updGo">Reload</button><button type="button" class="btn small" id="updNo" aria-label="Not now">✕</button></div>
 <div class="tour-invite" id="tourInvite" hidden role="dialog" aria-labelledby="tourInviteTitle"><b id="tourInviteTitle">👋 New here?</b><p>Take a 1-minute tour of everything you can make.</p><div><button type="button" class="btn small primary" id="tourYes">🎓 Show me around</button><button type="button" class="btn small" id="tourNo">No thanks</button></div></div>
 <div class="install-backdrop" id="setPop" hidden role="dialog" aria-modal="true" aria-labelledby="setTitle">
@@ -800,7 +825,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area
     <label><input type="checkbox" data-hide="trailer" checked> 🎬 Trailer button</label>
     <label><input type="checkbox" data-hide="notes" checked> 📝 Update notes</label>
    </div></div>
-  <div class="set-sec" id="setAdmin" hidden><h3>🛡️ Admin</h3><div class="set-btns"><button type="button" class="btn small" id="notifyAll">📣 Notify everyone</button><button type="button" class="btn small" id="subReqBtn">📸 Subscriber requests</button><button type="button" class="btn small" id="teamBtn" hidden>👑 Manage admins</button><button type="button" class="btn small" id="cosAddBtn">➕ Add a cosmetic</button></div></div>
+  <div class="set-sec" id="setAdmin" hidden><h3>🛡️ Admin</h3><div class="set-btns"><button type="button" class="btn small" id="notifyAll">📣 Notify everyone</button><button type="button" class="btn small" id="subReqBtn">📸 Subscriber requests</button><button type="button" class="btn small" id="teamBtn" hidden>👑 Manage admins</button><button type="button" class="btn small" id="sbBtn" hidden>🧩 Site blocks</button><button type="button" class="btn small" id="cosAddBtn">➕ Add a cosmetic</button></div></div>
  </div>
 </div>
 <div class="install-backdrop" id="acctPop" hidden role="dialog" aria-modal="true" aria-labelledby="acctTitle">
@@ -828,6 +853,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area
    <li>It has layers, a brush (with pen pressure on drawing tablets), eraser, fill bucket, lines, rectangles, circles, a colour picker and a move tool, plus undo and redo.</li>
    <li>📥 Import a picture to trace over. It comes in as a see-through layer you can move and resize.</li>
    <li>When you're done, add it to your icon as an item, use it as your background, or download it. Your drawing is saved in your browser, so you can come back to it.</li>
+   <li>🧩 Site blocks for Orangemonke: snap simple blocks together to make announcements, holiday events (like snow at Christmas), fun effects, and choose what new visitors start with.</li>
   </ul>
  </details>
  <details class="release"><summary>v139<span class="date" data-time="2026-12-06T16:04:52Z">6 Dec 2026</span></summary>
@@ -3961,6 +3987,7 @@ function autoName(){
  return col+' Monke';
 }
 renderPresets();
+const NEW_VISITOR=!(storageOK&&lsGet(LS_AUTO)); // 🧩 site blocks can set what brand-new visitors start with
 if(storageOK){const a=lsGet(LS_AUTO);if(a)applyState(a)} // bring back the last design
 // …and its pictures (not when opening someone's design link, or on the 🎙️ live page)
 if(storageOK&&!LIVE&&!/^#d=/.test(location.hash))PDB.get('autosave').then(async f=>{if(f&&(f.items||f.bg||f.base)){const a=lsGet(LS_AUTO)||captureState();await applyFiles(f,a);
@@ -4269,6 +4296,73 @@ $('download').onclick=()=>{faceEditOff();drawNow();let a=document.createElement(
 // to be public, and the database rules in setup.sql decide what each person is allowed to do.
 const GALLERY={url:'https://qdmudfyxknsluanhjwur.supabase.co',key:'sb_publishable_G0WaMySirJ0XGmtmwW8Hww_AioW5kCM'};
 loadCosmetics(); // ✨ more cosmetics, for everyone
+// 🧩 Site blocks: simple "WHEN this → DO that" scripts the owner makes in ⚙️ Settings → 🛡️ Admin → 🧩 Site blocks.
+// The early access page runs the draft; everyone else runs the published ("live") blocks. Everything here is plain text,
+// colours and names picked from lists, so nothing in the blocks can run code.
+const SB={
+ WHEN:{open:{t:'someone opens the site',help:'Runs every time anyone opens Monke Icon Maker.'},
+  first:{t:'someone visits for the first time',help:'Runs only for people who have never made an icon on this device before.'},
+  date:{t:'it\'s between two dates',help:'Runs when someone opens the site between these two dates. Tick “every year” for things like Christmas, so it happens again next year.'},
+  hat:{t:'someone picks a hat',help:'Runs when someone chooses this head accessory in 🎩 Accessories.'},
+  download:{t:'someone downloads their icon',help:'Runs right after someone presses ⬇ Download.'},
+  share:{t:'someone shares an icon',help:'Runs right after someone shares their icon in the 🌍 Community gallery.'}},
+ DO:{msg:{t:'show a message bar',help:'Shows your message in a bar at the top of the page. People can close it with ✕.'},
+  popup:{t:'show a pop-up',help:'Shows your message in a box in the middle of the screen with an OK button. Each person sees the same pop-up at most once a day.'},
+  link:{t:'show a button with a link',help:'Shows a bar with your text and a button that opens a link, like your YouTube channel. The link must start with https://'},
+  fx:{t:'turn on an effect',help:'Snow keeps falling while the page is open. Confetti and bananas are a quick burst.'},
+  colour:{t:'set the starting monke colour',help:'New visitors start with this fur colour. People who already made an icon keep theirs.'},
+  starthat:{t:'set the starting hat',help:'New visitors start wearing this hat. People who already made an icon keep theirs.'},
+  startbg:{t:'set the starting background',help:'New visitors start with this background. People who already made an icon keep theirs.'},
+  randombg:{t:'pick a random background',help:'New visitors start with a random background, different for everyone.'}}};
+const sbText=(v,n)=>String(v==null?'':v).slice(0,n||200);
+function sbDateOk(w){const now=new Date(),pad=n=>String(n).padStart(2,'0'),today=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
+ const a=sbText(w.from,10),b=sbText(w.to,10)||a;if(!/^\d{4}-\d\d-\d\d$/.test(a)||!/^\d{4}-\d\d-\d\d$/.test(b))return false;
+ if(!w.yearly)return today>=a&&today<=b;const t=today.slice(5),x=a.slice(5),y=b.slice(5);return x<=y?t>=x&&t<=y:t>=x||t<=y} // every year, even across New Year
+// what each DO block does
+const sbFx={};
+function sbEffect(kind){if(!['snow','confetti','bananas'].includes(kind)||sbFx[kind])return;
+ const c=document.createElement('canvas');c.className='sb-fx';document.body.appendChild(c);const x=c.getContext('2d');let W,H;const size=()=>{W=c.width=innerWidth;H=c.height=innerHeight};size();addEventListener('resize',size);
+ const burst=kind!=='snow',ps=[],col=['#ff6a00','#f5cf28','#28b65c','#2787e8','#e53935','#8b55db'];const add=()=>ps.push({x:Math.random()*W,y:burst?-20-Math.random()*H*.5:-10,v:burst?2+Math.random()*3:.6+Math.random()*1.2,s:burst?6+Math.random()*6:2+Math.random()*3,w:Math.random()*6,c:col[ps.length%col.length],r:Math.random()*6});
+ for(let i=0;i<(burst?(kind==='bananas'?40:120):70);i++){add();if(!burst)ps[ps.length-1].y=Math.random()*H}
+ sbFx[kind]=1;const t0=performance.now();
+ (function tick(t){const age=t-t0;x.clearRect(0,0,W,H);
+  for(const p of ps){p.y+=p.v;p.x+=Math.sin((t/700)+p.w)*(burst?1:.4);p.r+=.05;
+   if(kind==='snow'){if(p.y>H+5){p.y=-5;p.x=Math.random()*W}x.fillStyle='#ffffffd0';x.beginPath();x.arc(p.x,p.y,p.s,0,7);x.fill()}
+   else if(kind==='confetti'){x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}
+   else{x.save();x.translate(p.x,p.y);x.rotate(p.r*.3);x.font=(p.s*3)+'px serif';x.fillText('🍌',0,0);x.restore()}}
+  if(burst&&age>5000){c.remove();delete sbFx[kind];return}requestAnimationFrame(tick)})(t0)}
+function sbBar(text,link){const box=$('sbBars');if([...box.children].some(e=>e.dataset.k===text+(link||'')))return;
+ const b=document.createElement('div');b.className='sb-bar';b.dataset.k=text+(link||'');const s=document.createElement('span');s.textContent=text;b.appendChild(s);
+ if(link){const a=document.createElement('a');a.className='btn small primary';a.href=link;a.target='_blank';a.rel='noopener';a.textContent='Open';b.appendChild(a)}
+ const x=document.createElement('button');x.type='button';x.className='btn small';x.textContent='✕';x.setAttribute('aria-label','Close');x.onclick=()=>b.remove();b.appendChild(x);box.appendChild(b)}
+function sbPopup(text,limit){const k='mim_sb_pop_'+text.length+'_'+[...text].reduce((h,ch)=>(h*31+ch.charCodeAt(0))|0,7),day=new Date().toDateString();
+ if(limit){try{if(localStorage.getItem(k)===day)return;localStorage.setItem(k,day)}catch(e){}}
+ const p=$('sbPopup');$('sbPopupText').textContent=text;p.hidden=false;$('sbPopupOk').focus()}
+const sbStartOk=()=>NEW_VISITOR&&!/^#d=/.test(location.hash)&&!undoStack.length; // only for brand-new visitors who haven't started
+function sbDo(a,from){if(!a||typeof a!=='object')return;const limit=['open','first','date'].includes(from);
+ if(a.t==='msg'&&sbText(a.text))sbBar(sbText(a.text));
+ else if(a.t==='popup'&&sbText(a.text))sbPopup(sbText(a.text),limit);
+ else if(a.t==='link'&&sbText(a.text)&&/^https:\/\/[^\s"'<>]{3,300}$/.test(String(a.url||'')))sbBar(sbText(a.text),String(a.url));
+ else if(a.t==='fx')sbEffect(String(a.kind||''));
+ else if(['colour','starthat','startbg','randombg'].includes(a.t)&&limit&&sbStartOk()){
+  if(a.t==='colour'&&/^#[0-9a-f]{6}$/i.test(a.c||''))$('fur').value=a.c;
+  if(a.t==='starthat'&&[...$('hat').options].some(o=>o.value===a.v))$('hat').value=a.v;
+  if(a.t==='startbg'&&BGS.some(g=>g.id===a.v&&bgAllowed(g)&&!g.only))bgStyle=a.v;
+  if(a.t==='randombg'){const ok=BGS.filter(g=>bgAllowed(g)&&!g.only&&g.id!=='subscriber');bgStyle=ok[Math.floor(Math.random()*ok.length)].id}
+  buildBgGrid();draw()}}
+let sbScripts=[];
+function sbRun(t,match){for(const s of sbScripts.slice(0,30)){const w=s&&s.when||{};if(w.t!==t)continue;if(match&&!match(w))continue;(Array.isArray(s.do)?s.do:[]).slice(0,10).forEach(a=>sbDo(a,t))}}
+async function sbLoad(){if(LIVE)return;let rows=null;
+ try{const r=await fetch(GALLERY.url+'/rest/v1/site_blocks?select=slot,data',{headers:{apikey:GALLERY.key}});if(r.ok)rows=await r.json()}catch(e){}
+ if(!Array.isArray(rows))return;const pick=s=>(rows.find(r=>r.slot===s)||{}).data;const d=EARLY?(pick('draft')||pick('live')):pick('live');
+ sbScripts=Array.isArray(d)?d:[];
+ sbRun('open');if(NEW_VISITOR)sbRun('first');sbRun('date',sbDateOk)}
+$('hat').addEventListener('change',()=>sbRun('hat',w=>w.v===$('hat').value));
+$('download').addEventListener('click',()=>sbRun('download'));
+addEventListener('monke:shared',()=>sbRun('share'));
+$('sbPopupOk').onclick=()=>{$('sbPopup').hidden=true};
+sbLoad();
+
 // Accounts use a username instead of an email. Supabase still needs an email-shaped login, so one is made from the
 // username with this made-up domain. No emails are ever sent to it.
 const ACCOUNT_DOMAIN='users.monke-icon-maker.app';
@@ -4454,7 +4548,7 @@ const SUPABASE_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/di
  // ── 🔒 Subscriber background: send a screenshot of the channel, and an admin checks it ──
  let roles=null; // {is_owner,is_trusted,is_verified} for you, or null before update-29
  async function loadRoles(){roles=null;if(!me||!sb)return;const {data,error}=await sb.rpc('my_roles');if(!error&&data)roles=(Array.isArray(data)?data[0]:data)||{is_owner:false,is_trusted:false,is_verified:false};
-  $('teamBtn').hidden=!(roles&&roles.is_owner)}
+  $('teamBtn').hidden=$('sbBtn').hidden=!(roles&&roles.is_owner)}
  function eaCheck(){if(!EARLY)return;const g=$('eaGate'),t=$('eaText'),si=$('eaSignIn');
   const ok=me&&(roles?roles.is_owner:profile&&profile.is_admin); // before update-29 there's no owner yet, so admins can use it
   if(ok){g.hidden=true;return}
@@ -4528,6 +4622,55 @@ const SUPABASE_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/di
   if(error){m.textContent=/set_role/.test(error.message||'')&&/function/i.test(error.message||'')?'Run supabase/update-29-owner-and-admins.sql in Supabase first.':String(error.message||'').replace(/^.*?:\s*/,'');return}
   m.textContent=role==='player'?'✅ '+data+' is no longer an admin.':'✅ '+data+' is now '+(role==='trusted'?'a trusted admin':'an admin')+'. They need to send a subscriber screenshot like everyone else.';$('teamUser').value='';teamList()};
  $('teamUser').addEventListener('keydown',e=>{if(e.key==='Enter')$('teamGo').click()});
+ // ── 🧩 Site blocks editor (owner only) ──
+ let sbDraft=[];
+ const sbEl=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+ const sbHats=()=>[...$('hat').options].filter(o=>o.value!=='none').map(o=>[o.value,o.textContent]);
+ const sbBgs=()=>BGS.filter(g=>!g.only&&g.id!=='subscriber').map(g=>[g.id,g.name]);
+ function sbSelect(opts,val,on){const s=sbEl('select');opts.forEach(([v,t])=>{const o=sbEl('option',null,t);o.value=v;s.appendChild(o)});s.value=val!=null&&opts.some(o=>o[0]===val)?val:opts[0][0];on(s.value);s.onchange=()=>on(s.value);return s}
+ function sbInput(type,val,on,attrs){const i=sbEl('input');i.type=type;if(type==='checkbox')i.checked=!!val;else i.value=val||'';Object.assign(i,attrs||{});i.oninput=i.onchange=()=>on(type==='checkbox'?i.checked:i.value);return i}
+ function sbHelp(block,text){const q=sbEl('button','sb-q','❓');q.type='button';q.title='What does this do?';const h=sbEl('div','sb-help',text);h.hidden=true;q.onclick=()=>{h.hidden=!h.hidden};return[q,h]}
+ function sbParams(box,o,kind){ // the little inputs inside a block
+  const put=(...els)=>els.forEach(e=>box.appendChild(e)),txt=(k,ph,n)=>{const i=sbInput('text',o[k],v=>{o[k]=v.slice(0,n||200)},{placeholder:ph,maxLength:n||200});i.className='sb-text';return i};
+  if(kind==='when'){if(o.t==='date'){put(sbEl('span',null,'from'),sbInput('date',o.from,v=>{o.from=v}),sbEl('span',null,'to'),sbInput('date',o.to,v=>{o.to=v}));const l=sbEl('label','sb-chk');l.append(sbInput('checkbox',o.yearly,v=>{o.yearly=v}),' every year');put(l)}
+   if(o.t==='hat')put(sbSelect(sbHats(),o.v,v=>{o.v=v}));return}
+  if(o.t==='msg'||o.t==='popup')put(txt('text','Your message, e.g. New video out now!'));
+  if(o.t==='link'){put(txt('text','Text, e.g. Watch my new video'),txt('url','https://…',300))}
+  if(o.t==='fx')put(sbSelect([['snow','❄️ snow'],['confetti','🎉 confetti'],['bananas','🍌 falling bananas']],o.kind,v=>{o.kind=v}));
+  if(o.t==='colour'){if(!o.c)o.c='#ff6a00';put(sbInput('color',o.c,v=>{o.c=v}))}
+  if(o.t==='starthat')put(sbSelect(sbHats(),o.v,v=>{o.v=v}));
+  if(o.t==='startbg')put(sbSelect(sbBgs(),o.v,v=>{o.v=v}))}
+ function sbRender(){const W=$('sbWork');W.innerHTML='';
+  if(!sbDraft.length)W.appendChild(sbEl('div','note','No blocks yet. Press “＋ Add a WHEN block” to start a script.'));
+  sbDraft.forEach((s,si)=>{const sc=sbEl('div','sb-script');
+   // WHEN
+   const wb=sbEl('div','sb-blk sb-when'),wp=sbEl('span','sb-params');wb.appendChild(sbEl('b',null,'WHEN'));
+   wb.appendChild(sbSelect(Object.entries(SB.WHEN).map(([k,v])=>[k,v.t]),s.when.t,v=>{if(s.when.t!==v){s.when={t:v};sbRender()}}));
+   sbParams(wp,s.when,'when');wb.appendChild(wp);const [q,h]=sbHelp(wb,SB.WHEN[s.when.t].help);
+   const del=sbEl('button','sb-x','🗑️');del.type='button';del.title='Delete this whole script';del.onclick=()=>{if(confirm('Delete this script and its blocks?')){sbDraft.splice(si,1);sbRender()}};
+   wb.append(q,del);sc.append(wb,h);
+   // DO blocks
+   s.do.forEach((a,ai)=>{const db=sbEl('div','sb-blk sb-do'),dp=sbEl('span','sb-params');db.appendChild(sbEl('b',null,'DO'));
+    db.appendChild(sbSelect(Object.entries(SB.DO).map(([k,v])=>[k,v.t]),a.t,v=>{if(a.t!==v){for(const k in a)delete a[k];a.t=v;sbRender()}}));
+    sbParams(dp,a,'do');db.appendChild(dp);const [q2,h2]=sbHelp(db,SB.DO[a.t].help);
+    const up=sbEl('button','sb-x','⬆️');up.type='button';up.title='Move up';up.disabled=!ai;up.onclick=()=>{[s.do[ai-1],s.do[ai]]=[s.do[ai],s.do[ai-1]];sbRender()};
+    const dx=sbEl('button','sb-x','🗑️');dx.type='button';dx.title='Delete this block';dx.onclick=()=>{s.do.splice(ai,1);sbRender()};
+    db.append(q2,up,dx);sc.append(db,h2)});
+   const add=sbEl('button','btn small sb-add','＋ Add a DO block');add.type='button';add.disabled=s.do.length>=10;add.onclick=()=>{s.do.push({t:'msg',text:''});sbRender()};sc.appendChild(add);
+   W.appendChild(sc)});
+  $('sbAddWhen').disabled=sbDraft.length>=30}
+ $('sbAddWhen').onclick=()=>{sbDraft.push({when:{t:'open'},do:[{t:'msg',text:''}]});sbRender();const W=$('sbWork');W.lastChild.scrollIntoView({block:'nearest'})};
+ const sbM=t=>{$('sbMsg').textContent=t};
+ const sbErr=e=>/save_site_blocks|publish_site_blocks|site_blocks/.test(e.message||'')&&/function|relation|schema/i.test(e.message||'')?'Run supabase/update-30-site-blocks.sql in Supabase first.':String(e.message||'').replace(/^.*?:\s*/,'')||friendly(e);
+ async function sbSave(){const {error}=await sb.rpc('save_site_blocks',{p_data:sbDraft});if(error){sbM('❌ '+sbErr(error));return false}return true}
+ $('sbSave').onclick=async()=>{sbM('Saving…');if(await sbSave())sbM(EARLY?'💾 Saved. Reload this page to try it here. Only you see it until you publish.':'💾 Saved as a draft. Open the 🧪 early access page to try it. Only you see it until you publish.')};
+ $('sbPublish').onclick=async()=>{if(!confirm('Publish these blocks for everyone?'))return;sbM('Publishing…');if(!await sbSave())return;
+  const {error}=await sb.rpc('publish_site_blocks');sbM(error?'❌ '+sbErr(error):'🚀 Published! Everyone gets these blocks the next time they open the site.')};
+ $('sbBtn').onclick=async()=>{$('setPop').hidden=true;$('sbEdPop').hidden=false;sbM('Loading…');$('sbWork').innerHTML='';
+  let d=null;try{const r=await fetch(GALLERY.url+'/rest/v1/site_blocks?select=slot,data',{headers:{apikey:GALLERY.key}});if(r.ok){const rows=await r.json();const f=s=>(rows.find(x=>x.slot===s)||{}).data;d=f('draft')||f('live')}}catch(e){}
+  sbDraft=(Array.isArray(d)?d:[]).filter(s=>s&&s.when&&SB.WHEN[s.when.t]).map(s=>({when:{...s.when},do:(Array.isArray(s.do)?s.do:[]).filter(a=>a&&SB.DO[a.t]).map(a=>({...a}))}));
+  sbM('');sbRender()};
+ $('sbClose').onclick=()=>{$('sbEdPop').hidden=true};
  function openSubAdmin(){$('setPop').hidden=true;$('subPop').hidden=false;$('subClose').focus();subAdminList()}
  $('subReqBtn').onclick=openSubAdmin;$('subClose').onclick=()=>{$('subPop').hidden=true;$('subList').innerHTML=''};
  async function setUser(user,quiet){
@@ -4785,6 +4928,7 @@ const SUPABASE_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/di
    if(noVideoYet(error)){delete row.video_path;if(vidPath)sb.storage.from('videos').remove([vidPath]).catch(()=>{});vidPath=null;({data,error}=await sb.from('posts').insert(row).select(postFields()).single())}
    if(noRemixYet(error)){if(itemPaths.length)await sb.storage.from('icons').remove(itemPaths);itemPaths.length=0;({data,error}=await sb.from('posts').insert({image_path:path,title}).select(postFields()).single())}
    if(error){await sb.storage.from('icons').remove([path,...itemPaths]);if(vidPath)sb.storage.from('videos').remove([vidPath]).catch(()=>{});throw error}
+   dispatchEvent(new Event('monke:shared')); // 🧩 site blocks: WHEN someone shares an icon
    const vidLost=!!(shareVideo&&!vidPath);remixSource=null;if(vidPath)dropShareVideo();
    if(inChal){$('shareChal').checked=false;renderChallenge()}
    setTimeout(checkMyBadges,1500);
