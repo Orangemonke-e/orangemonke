@@ -1,0 +1,17 @@
+{
+  "name": "Monke Icon Maker Early Access",
+  "short_name": "Monke Beta",
+  "description": "Early access version of Monke Icon Maker, for reviewing updates before they go live.",
+  "id": "./early-access.html",
+  "start_url": "./early-access.html",
+  "scope": "./early-access",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101116",
+  "theme_color": "#101116",
+  "icons": [
+    { "src": "icon-beta-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-beta-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-beta-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
