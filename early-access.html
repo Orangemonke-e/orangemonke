@@ -851,7 +851,13 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area
 </div>
 <section class="notes" id="update-notes"><div class="notes-box">
  <h2>📝 Update notes</h2><p class="hint">What's new and what's been patched. Newest first.</p>
- <details class="release" open><summary>v143 <span class="tag new">New</span><span class="date" data-time="2026-12-12T10:00:09Z">12 Dec 2026</span></summary>
+ <details class="release" open><summary>v144 <span class="tag new">New</span><span class="date" data-time="2026-12-12T13:00:00Z">12 Dec 2026</span></summary>
+  <h3>Added</h3>
+  <ul>
+   <li>🧩 Site blocks: new “put a hat on everyone (unless they're editing)” block. If you changed your monke in the last 30 minutes, your own hat stays on when you refresh the page.</li>
+  </ul>
+ </details>
+ <details class="release"><summary>v143<span class="date" data-time="2026-12-12T10:00:09Z">12 Dec 2026</span></summary>
   <h3>Changed</h3>
   <ul>
    <li>❄️ Snow now falls across the whole page instead of just one corner, and it's easier to see in light mode.</li>
@@ -4342,6 +4348,7 @@ const SB={
   fx:{t:'turn on an effect',help:'Snow keeps falling while the page is open. Confetti and bananas are a quick burst.'},
   colour:{t:'set the starting monke colour',help:'New visitors start with this fur colour. People who already made an icon keep theirs.'},
   starthat:{t:'set the starting hat',help:'New visitors start wearing this hat. People who already made an icon keep theirs.'},
+  softhat:{t:'put a hat on everyone (unless they\'re editing)',help:'Like “put a hat on everyone”, but it leaves people alone if they changed their monke in the last 30 minutes. So if someone is in the middle of editing and refreshes the page, their own hat stays on.'},
   forcehat:{t:'put a hat on everyone',help:'Everyone who opens the site gets this hat put on, even people who already made an icon with a different hat. They can still take it off or pick another one afterwards. Shared links (#d=) keep the hat they were shared with.'},
   startbg:{t:'set the starting background',help:'New visitors start with this background. People who already made an icon keep theirs.'},
   randombg:{t:'pick a random background',help:'New visitors start with a random background, different for everyone.'}}};
@@ -4370,13 +4377,20 @@ function sbBar(text,link){const box=$('sbBars');if([...box.children].some(e=>e.d
 function sbPopup(text,limit){const k='mim_sb_pop_'+text.length+'_'+[...text].reduce((h,ch)=>(h*31+ch.charCodeAt(0))|0,7),day=new Date().toDateString();
  if(limit){try{if(localStorage.getItem(k)===day)return;localStorage.setItem(k,day)}catch(e){}}
  const p=$('sbPopup');$('sbPopupText').textContent=text;p.hidden=false;$('sbPopupOk').focus()}
+// ✏️ when this person last changed their monke themselves (not a site block), so “unless they're editing” blocks can leave them alone
+const LS_EDIT='mim_last_edit',sbEditing=()=>{const t=+lsGet(LS_EDIT)||0;return Date.now()-t<30*60*1000};
+{const mark=e=>{if(!e.isTrusted)return;const t=e.target;if(!(t instanceof Element))return;
+  if(t.closest('.controls')||t.closest('#art')||t.closest('#undoBtn,#redoBtn,#random,#reset,.item-box'))lsSet(LS_EDIT,Date.now())};
+ ['input','change'].forEach(k=>document.addEventListener(k,mark,true));
+ document.addEventListener('click',e=>{if(e.target instanceof Element&&e.target.closest('button'))mark(e)},true);
+ document.addEventListener('pointerup',e=>{if(e.target instanceof Element&&(e.target.closest('#art')||e.target.closest('.item-box')))mark(e)},true)}
 const sbStartOk=()=>NEW_VISITOR&&!/^#d=/.test(location.hash)&&!undoStack.length; // only for brand-new visitors who haven't started
 function sbDo(a,from){if(!a||typeof a!=='object')return;const limit=['open','first','date'].includes(from);
  if(a.t==='msg'&&sbText(a.text))sbBar(sbText(a.text));
  else if(a.t==='popup'&&sbText(a.text))sbPopup(sbText(a.text),limit);
  else if(a.t==='link'&&sbText(a.text)&&/^https:\/\/[^\s"'<>]{3,300}$/.test(String(a.url||'')))sbBar(sbText(a.text),String(a.url));
  else if(a.t==='fx')sbEffect(String(a.kind||''));
- else if(a.t==='forcehat'&&limit&&!/^#d=/.test(location.hash)&&[...$('hat').options].some(o=>o.value===a.v)){
+ else if((a.t==='forcehat'||(a.t==='softhat'&&!sbEditing()))&&limit&&!/^#d=/.test(location.hash)&&[...$('hat').options].some(o=>o.value===a.v)){
   // wait until the saved design (and its pictures) has been brought back, so it doesn't put the old hat back on afterwards
   const put=(n)=>{if(!autoPicsReady&&n<40)return setTimeout(()=>put(n+1),150);if($('hat').value!==a.v){$('hat').value=a.v;$('hat').dispatchEvent(new Event('input'))}};put(0)}
  else if(['colour','starthat','startbg','randombg'].includes(a.t)&&limit&&sbStartOk()){
@@ -4673,7 +4687,7 @@ const SUPABASE_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/di
   if(o.t==='link'){put(txt('text','Text, e.g. Watch my new video'),txt('url','https://…',300))}
   if(o.t==='fx')put(sbSelect([['snow','❄️ snow'],['confetti','🎉 confetti'],['bananas','🍌 falling bananas']],o.kind,v=>{o.kind=v}));
   if(o.t==='colour'){if(!o.c)o.c='#ff6a00';put(sbInput('color',o.c,v=>{o.c=v}))}
-  if(o.t==='starthat'||o.t==='forcehat')put(sbSelect(sbHats(),o.v,v=>{o.v=v}));
+  if(o.t==='starthat'||o.t==='forcehat'||o.t==='softhat')put(sbSelect(sbHats(),o.v,v=>{o.v=v}));
   if(o.t==='startbg')put(sbSelect(sbBgs(),o.v,v=>{o.v=v}))}
  let sbLive=[],sbOpen=new Set();
  const sbId=()=>Math.random().toString(36).slice(2,10);
@@ -4683,7 +4697,7 @@ const SUPABASE_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/di
  function sbSay(x){const w=x.when||{},q=t=>'“'+sbText(t,60)+(String(t||'').length>60?'…':'')+'”';
   const when=w.t==='date'?'it\'s '+sbFmt(w.from)+' – '+sbFmt(w.to)+(w.yearly?' (every year)':' '+(w.from||'').slice(0,4)):w.t==='hat'?'someone picks '+sbOpt(sbHats(),w.v):(SB.WHEN[w.t]||{t:'?'}).t;
   const dos=(x.do||[]).map(a=>a.t==='msg'?'show a message '+q(a.text):a.t==='popup'?'show a pop-up '+q(a.text):a.t==='link'?'show a button '+q(a.text)+' → '+sbText(a.url,50):a.t==='fx'?'turn on '+({snow:'❄️ snow',confetti:'🎉 confetti',bananas:'🍌 bananas'}[a.kind]||'an effect')
-   :a.t==='colour'?'start new visitors with the colour '+(a.c||''):a.t==='starthat'?'start new visitors with '+sbOpt(sbHats(),a.v):a.t==='forcehat'?'put '+sbOpt(sbHats(),a.v)+' on everyone':a.t==='startbg'?'start new visitors with the '+sbOpt(sbBgs(),a.v)+' background':a.t==='randombg'?'give new visitors a random background':'?');
+   :a.t==='colour'?'start new visitors with the colour '+(a.c||''):a.t==='starthat'?'start new visitors with '+sbOpt(sbHats(),a.v):a.t==='forcehat'?'put '+sbOpt(sbHats(),a.v)+' on everyone':a.t==='softhat'?'put '+sbOpt(sbHats(),a.v)+' on everyone who isn\'t editing':a.t==='startbg'?'start new visitors with the '+sbOpt(sbBgs(),a.v)+' background':a.t==='randombg'?'give new visitors a random background':'?');
   return['WHEN '+when,dos.length?'→ '+dos.join(', '):'→ (no DO blocks yet)']}
  function sbStatus(x){const L=sbLive.find(l=>l.id&&l.id===x.id)||sbLive.find(l=>sbCore(l)===sbCore(x));
   if(L&&sbCore(L)===sbCore(x))return['live','✅ Live'];return L?['changed','✏️ Changed, not published yet']:['new','🆕 Not published yet']}
