@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Speaker Scheduler</title>
+<meta name="theme-color" content="#101116">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{--bg:#101116;--card:#191b23;--line:#2a2d39;--text:#eef0f6;--dim:#9aa0b3;--accent:#ff6a00;--accent2:#ff9a3d;--ok:#28b65c;--bad:#e5484d;--field:#12141a}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f6f3ee;--card:#ffffff;--line:#e4ded4;--text:#1d1f27;--dim:#686e80;--field:#faf8f5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+main{max-width:720px;margin:0 auto}
+h1{font-size:24px;margin:6px 0 2px}
+.sub{color:var(--dim);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h2{font-size:17px;margin:0 0 4px;display:flex;gap:8px;align-items:center}
+.step{background:var(--accent);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-grid;place-items:center;font-size:13px;flex:none}
+.note{color:var(--dim);font-size:13.5px;margin:4px 0 10px}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--field);color:var(--text);border-radius:10px;padding:9px 14px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.big{font-size:18px;padding:14px 18px;width:100%}
+button.danger{color:var(--bad)}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,input{font:inherit;color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:8px 10px;max-width:100%}
+input[type=range]{padding:0;accent-color:var(--accent)}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+ul.list{list-style:none;padding:0;margin:8px 0 0}
+ul.list li{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+ul.list li:first-child{border-top:0}
+.grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#scheds .grow{white-space:normal}
+.pill{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.pill.on{border-color:var(--ok);color:var(--ok)}
+#status{border-radius:14px;padding:14px;margin-bottom:14px;border:1px solid var(--line);background:var(--card)}
+#status.armed{border-color:var(--ok)}
+#status.warn{border-color:var(--accent)}
+#status b{font-size:16px}
+#now{font-variant-numeric:tabular-nums;color:var(--dim);font-size:13px}
+#playing{display:none}
+#playing.show{display:block}
+.empty{color:var(--dim);font-size:14px;padding:6px 0}
+.tips{font-size:13.5px;color:var(--dim);padding-left:18px;margin:6px 0 0}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>🔊 Speaker Scheduler</h1>
+<p class="sub">Play music on your speaker at a set time and date.</p>
+
+<div id="status"><b id="statusText">Not started yet</b><div id="statusMore" class="note" style="margin:4px 0 0"></div><div id="now"></div>
+ <div style="margin-top:10px"><button class="primary big" id="arm">▶️ Start: keep this page open and it plays at the right time</button></div>
+</div>
+
+<div class="card" id="playing">
+ <h2>🎵 Playing now</h2>
+ <div class="row" style="margin-top:6px"><span class="grow" id="nowSong"></span><button id="skip">⏭ Next</button><button id="stop" class="primary">⏹ Stop</button></div>
+</div>
+
+<section class="card">
+ <h2><span class="step">1</span> Connect your speaker</h2>
+ <p class="note">Websites can't pair speakers themselves, so connect it the normal way first: turn the speaker on and pair it in your phone or computer's Bluetooth settings (or plug it in). Then pick it here.</p>
+ <div class="row"><select id="speaker" aria-label="Speaker"><option value="">Default speaker (whatever your device is using)</option></select>
+  <button id="findSpk">🔍 Find speakers</button><button id="test">🔔 Test sound</button></div>
+ <p class="note" id="spkNote" style="margin-top:8px"></p>
+</section>
+
+<section class="card">
+ <h2><span class="step">2</span> Add music</h2>
+ <p class="note">Pick songs from your device (MP3, M4A, WAV…). They're saved in this browser only, so they're still here next time.</p>
+ <div class="row"><label class="btn" style="flex-direction:row;color:var(--text);cursor:pointer">➕ Add songs<input type="file" id="files" accept="audio/*" multiple hidden></label><span class="note" id="songCount" style="margin:0"></span></div>
+ <ul class="list" id="songs"></ul>
+</section>
+
+<section class="card">
+ <h2><span class="step">3</span> Set when it plays</h2>
+ <div class="grid">
+  <label>Date and time<input type="datetime-local" id="when"></label>
+  <label>Repeat<select id="repeat"><option value="once">Just once</option><option value="daily">Every day</option><option value="weekdays">Weekdays (Mon–Fri)</option><option value="weekly">Every week</option></select></label>
+  <label>What to play<select id="what"></select></label>
+  <label>Volume <span id="volVal">70%</span><input type="range" id="vol" min="5" max="100" value="70"></label>
+  <label>Fade in<select id="fade"><option value="0">No fade</option><option value="10">10 seconds</option><option value="30" selected>30 seconds</option><option value="60">1 minute</option></select></label>
+  <label>Stop after<select id="stopAfter"><option value="0">When the music ends</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option></select></label>
+ </div>
+ <label style="margin-bottom:10px">Name (optional)<input id="label" maxlength="40" placeholder="e.g. Wake up, Party time"></label>
+ <button class="primary" id="add">⏰ Add this time</button>
+ <ul class="list" id="scheds"></ul>
+</section>
+
+<section class="card">
+ <h2>💡 Make sure it works</h2>
+ <ul class="tips">
+  <li>Keep this page open and press <b>Start</b> every time you open it. Browsers only let a page play sound after you've pressed something on it.</li>
+  <li>Keep the device on and plugged in, and don't let it go to sleep. The page asks it to keep the screen on while it's started.</li>
+  <li>On phones, keep this page on screen. Phones pause pages in the background.</li>
+  <li>Some Bluetooth speakers turn themselves off when nothing plays for a while. Turn that off on the speaker if you can.</li>
+  <li>Press <b>🔔 Test sound</b> before you go, to check it comes out of the speaker.</li>
+ </ul>
+</section>
+</main>
+
+<audio id="player" preload="auto"></audio>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const player=$('player');
+const LS='speaker_sched_v1',LS_SPK='speaker_device_v1';
+const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ── songs, saved in IndexedDB ──
+let db=null,songs=[];
+function openDb(){return new Promise((res,rej)=>{const r=indexedDB.open('speaker-scheduler',1);r.onupgradeneeded=()=>r.result.createObjectStore('songs',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+const tx=(mode,fn)=>new Promise((res,rej)=>{const t=db.transaction('songs',mode),s=t.objectStore('songs'),out=fn(s);t.oncomplete=()=>res(out&&out.result);t.onerror=()=>rej(t.error)});
+async function loadSongs(){songs=(await tx('readonly',s=>s.getAll())||[]).sort((a,b)=>a.order-b.order);renderSongs()}
+$('files').onchange=async e=>{const fs=[...e.target.files];e.target.value='';let n=songs.length;
+ for(const f of fs){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);await tx('readwrite',s=>s.put({id,name:f.name.replace(/\.[^.]+$/,''),type:f.type,blob:f,order:n++}))}
+ await loadSongs()};
+async function delSong(id){await tx('readwrite',s=>s.delete(id));await loadSongs()}
+async function moveSong(i,d){const j=i+d;if(j<0||j>=songs.length)return;[songs[i],songs[j]]=[songs[j],songs[i]];await tx('readwrite',s=>songs.forEach((x,k)=>{x.order=k;s.put(x)}));renderSongs()}
+function renderSongs(){const ul=$('songs');ul.innerHTML='';$('songCount').textContent=songs.length?songs.length+' song'+(songs.length===1?'':'s'):'';
+ if(!songs.length)ul.innerHTML='<li class="empty">No songs yet.</li>';
+ songs.forEach((s,i)=>{const li=document.createElement('li');li.innerHTML='<span class="grow">🎵 '+esc(s.name)+'</span>';
+  const b=(t,f,title)=>{const x=document.createElement('button');x.textContent=t;x.title=title;x.onclick=f;li.appendChild(x)};
+  b('▶️',()=>{unlock();startPlay({what:s.id,volume:+$('vol').value,fade:0,stopAfter:0,label:'Preview'})},'Play now');b('↑',()=>moveSong(i,-1),'Move up');b('↓',()=>moveSong(i,1),'Move down');b('🗑️',()=>delSong(s.id),'Remove');ul.appendChild(li)});
+ const w=$('what'),cur=w.value;w.innerHTML='<option value="all">All songs, in order</option><option value="shuffle">All songs, shuffled</option>'+songs.map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join('');w.value=[...w.options].some(o=>o.value===cur)?cur:'all';renderScheds()}
+
+// ── speaker choice ──
+const canPick='setSinkId' in HTMLMediaElement.prototype;
+async function listSpeakers(ask){const sel=$('speaker');
+ if(!canPick){$('spkNote').textContent='This browser always plays through the speaker your device is connected to, so just connect your speaker in Bluetooth settings. (Choosing a speaker here works in Chrome or Edge on a computer.)';$('findSpk').classList.add('hidden');sel.disabled=true;return}
+ try{
+  if(ask&&navigator.mediaDevices.selectAudioOutput){const d=await navigator.mediaDevices.selectAudioOutput();await useSpeaker(d.deviceId,d.label);return}
+  let ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audiooutput');
+  if(ask&&ds.every(d=>!d.label)){ // Chrome only shows speaker names after you allow the mic once; we stop it straight away
+   const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audiooutput')}
+  const saved=ls.get(LS_SPK,'');sel.innerHTML='<option value="">Default speaker (whatever your device is using)</option>'+ds.filter(d=>d.deviceId&&d.deviceId!=='default').map(d=>'<option value="'+esc(d.deviceId)+'">'+esc(d.label||'Speaker')+'</option>').join('');
+  if(saved&&[...sel.options].some(o=>o.value===saved))sel.value=saved;
+  $('spkNote').textContent=ds.some(d=>d.label)?'Can\'t see your speaker? Make sure it\'s on and paired, then press 🔍 Find speakers again.':'Press 🔍 Find speakers to see your speakers by name. Chrome asks to use the mic just to show their names; nothing is recorded.';
+  await useSpeaker(sel.value)}catch(e){$('spkNote').textContent='Couldn\'t list speakers ('+e.name+'). The default speaker will be used.'}}
+async function useSpeaker(id,label){if(!canPick)return;try{await player.setSinkId(id||'');ls.set(LS_SPK,id||'');if(label&&![...$('speaker').options].some(o=>o.value===id)){const o=document.createElement('option');o.value=id;o.textContent=label;$('speaker').appendChild(o)}$('speaker').value=id||''}catch(e){$('spkNote').textContent='Couldn\'t switch to that speaker. Is it still connected?'}}
+$('speaker').onchange=()=>useSpeaker($('speaker').value);
+$('findSpk').onclick=()=>listSpeakers(true);
+navigator.mediaDevices&&navigator.mediaDevices.addEventListener&&navigator.mediaDevices.addEventListener('devicechange',()=>listSpeakers(false));
+$('test').onclick=()=>{unlock();const AC=window.AudioContext||window.webkitAudioContext;const c=new AC();const d=c.createMediaStreamDestination();
+ const a=new Audio();if(canPick&&player.sinkId)a.setSinkId(player.sinkId).catch(()=>{});a.srcObject=d.stream;a.play().catch(()=>{});
+ [523,659,784].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,c.currentTime+i*.25);g.gain.linearRampToValueAtTime(.25,c.currentTime+i*.25+.02);g.gain.linearRampToValueAtTime(0,c.currentTime+i*.25+.4);o.connect(g).connect(d);o.start(c.currentTime+i*.25);o.stop(c.currentTime+i*.25+.45)});
+ setTimeout(()=>{a.pause();c.close()},1500)};
+
+// ── playing ──
+let queue=[],qi=0,url=null,fadeT=null,stopT=null,current=null;
+function playIndex(){if(url){URL.revokeObjectURL(url);url=null}
+ const s=queue[qi];if(!s){stopPlay();return}url=URL.createObjectURL(s.blob);player.src=url;$('nowSong').textContent='🎵 '+s.name+(current&&current.label?' · '+current.label:'');player.play().catch(e=>{setStatus();$('statusMore').textContent='⚠️ The browser blocked the music ('+e.name+'). Press Start and try again.'})}
+function startPlay(s){if(!songs.length)return false;stopPlay(true);current=s;
+ queue=s.what==='all'||s.what==='shuffle'?songs.slice():songs.filter(x=>x.id===s.what);if(!queue.length)queue=songs.slice();
+ if(s.what==='shuffle')for(let i=queue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]]}
+ qi=0;const target=Math.max(.05,Math.min(1,(s.volume||70)/100));
+ if(s.fade>0){player.volume=0;const t0=Date.now();fadeT=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/(s.fade*1000));player.volume=target*k;if(k>=1){clearInterval(fadeT);fadeT=null}},200)}else player.volume=target;
+ if(s.stopAfter>0)stopT=setTimeout(stopPlay,s.stopAfter*60000);
+ playIndex();$('playing').classList.add('show');return true}
+function stopPlay(quiet){clearInterval(fadeT);clearTimeout(stopT);fadeT=stopT=null;player.pause();player.removeAttribute('src');player.load();if(url){URL.revokeObjectURL(url);url=null}queue=[];current=null;$('playing').classList.remove('show');if(!quiet)setStatus()}
+player.onended=()=>{qi++;if(qi>=queue.length){stopPlay();return}playIndex()};
+$('stop').onclick=()=>stopPlay();$('skip').onclick=()=>{qi++;qi<queue.length?playIndex():stopPlay()};
+
+// ── schedules ──
+let scheds=ls.get(LS,[]);
+const save=()=>ls.set(LS,scheds);
+function nextAfter(s,from){ // the next time this schedule plays, at or after `from`
+ const base=new Date(s.at);if(isNaN(base))return null;if(s.repeat==='once')return base>=from?base:null;
+ const d=new Date(Math.max(base,from));d.setHours(base.getHours(),base.getMinutes(),0,0);
+ for(let i=0;i<9;i++){const c=new Date(d);c.setDate(d.getDate()+i);if(c<base||c<from)continue;const wd=c.getDay();
+  if(s.repeat==='daily'||(s.repeat==='weekdays'&&wd>0&&wd<6)||(s.repeat==='weekly'&&wd===base.getDay()))return c}return null}
+function plan(s){const n=nextAfter(s,new Date(Math.max(Date.now()-1000,(s.done||0)+1000)));s.next=n?+n:null}
+const fmt=t=>new Date(t).toLocaleString([], {weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const rep={once:'Once',daily:'Every day',weekdays:'Weekdays',weekly:'Every week'};
+function renderScheds(){const ul=$('scheds');ul.innerHTML='';
+ if(!scheds.length){ul.innerHTML='<li class="empty">No times set yet.</li>'}
+ scheds.forEach(s=>{const li=document.createElement('li');const what=s.what==='all'?'all songs':s.what==='shuffle'?'all songs, shuffled':((songs.find(x=>x.id===s.what)||{}).name||'a removed song (plays all)');
+  li.innerHTML='<span class="grow"><b>'+esc(s.label||'⏰ Music')+'</b><br><span class="note">'+(s.next?fmt(s.next):'Done')+' · '+rep[s.repeat]+' · '+esc(what)+' · '+s.volume+'%</span></span><span class="pill'+(s.on&&s.next?' on':'')+'">'+(s.on?(s.next?'On':'Finished'):'Paused')+'</span>';
+  const b=(t,f,title)=>{const x=document.createElement('button');x.textContent=t;x.title=title;x.onclick=f;li.appendChild(x)};
+  b(s.on?'⏸️':'▶️',()=>{s.on=!s.on;if(s.on)plan(s);save();renderScheds();setStatus()},s.on?'Pause':'Turn on');
+  b('🗑️',()=>{scheds=scheds.filter(x=>x!==s);save();renderScheds();setStatus()},'Delete');ul.appendChild(li)});setStatus()}
+$('vol').oninput=()=>{$('volVal').textContent=$('vol').value+'%';if(current)player.volume=$('vol').value/100};
+$('add').onclick=()=>{const at=$('when').value;if(!at){$('when').focus();return}
+ const s={id:Date.now().toString(36),at,repeat:$('repeat').value,what:$('what').value,volume:+$('vol').value,fade:+$('fade').value,stopAfter:+$('stopAfter').value,label:$('label').value.trim().slice(0,40),on:true,done:0};
+ plan(s);if(!s.next){alert('That time has already passed. Pick a time in the future.');return}
+ scheds.push(s);scheds.sort((a,b)=>(a.next||9e15)-(b.next||9e15));save();$('label').value='';renderScheds();if(!armed)$('arm').focus()};
+{const d=new Date(Date.now()+60*60000);d.setSeconds(0,0);$('when').value=new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
+
+// ── started (armed): checks every second, even when the tab is in the background ──
+let armed=false,wake=null,worker=null;
+function unlock(){if(player.dataset.unlocked)return;player.dataset.unlocked=1; // let this page play sound later (browsers need a tap first)
+ player.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';player.play().then(()=>player.pause()).catch(()=>{})}
+async function keepAwake(){try{if('wakeLock' in navigator&&document.visibilityState==='visible'&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(armed)keepAwake()});
+$('arm').onclick=()=>{if(armed){armed=false;if(worker){worker.terminate();worker=null}if(wake){wake.release();wake=null}setStatus();return}
+ unlock();armed=true;keepAwake();
+ worker=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000)'],{type:'text/javascript'})));worker.onmessage=tick;tick();setStatus()};
+const MISSED=10*60000; // if the page was closed when it was due, only play if it's less than 10 minutes late
+function tick(){const now=Date.now();let changed=false;
+ for(const s of scheds){if(!s.on||!s.next||s.next>now)continue;
+  const late=now-s.next;s.done=s.next;if(s.repeat==='once')s.on=false;plan(s);changed=true;
+  if(late<MISSED&&armed)startPlay(s)}
+ if(changed){save();renderScheds()}setStatus()}
+function left(ms){const m=Math.round(ms/60000);if(ms<60000)return Math.max(0,Math.ceil(ms/1000))+' seconds';if(m<60)return m+' minute'+(m===1?'':'s');const h=Math.floor(m/60),r=m%60;if(h<48)return h+' hour'+(h===1?'':'s')+(r?' '+r+' min':'');return Math.round(h/24)+' days'}
+function setStatus(){const box=$('status'),next=scheds.filter(s=>s.on&&s.next).sort((a,b)=>a.next-b.next)[0];
+ $('now').textContent='Now: '+new Date().toLocaleString([], {weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+ $('arm').textContent=armed?'⏹ Turn off':'▶️ Start: keep this page open and it plays at the right time';$('arm').className=armed?'big':'primary big';
+ box.className=armed?'armed':(next?'warn':'');
+ if(current){$('statusText').textContent='🎵 Playing'+(current.label?': '+current.label:'');$('statusMore').textContent=''}
+ else if(armed&&next){$('statusText').textContent='✅ Ready. Next: '+(next.label||'music')+' in '+left(next.next-Date.now());$('statusMore').textContent=fmt(next.next)+'. Keep this page open.'}
+ else if(armed){$('statusText').textContent='✅ Started';$('statusMore').textContent='Add a time below.'}
+ else if(next){$('statusText').textContent='⚠️ Press Start so the music can play';$('statusMore').textContent='Next: '+(next.label||'music')+' at '+fmt(next.next)+'.'}
+ else{$('statusText').textContent='Not started yet';$('statusMore').textContent='Add songs and a time, then press Start.'}
+ if(armed&&!songs.length)$('statusMore').textContent='⚠️ Add some songs first, or nothing will play.'}
+setInterval(()=>{if(!armed)setStatus()},1000);
+
+// times that passed while the page was closed just move on to their next time
+scheds.forEach(s=>{if(s.on&&s.next&&s.next<Date.now()-MISSED){s.done=s.next;if(s.repeat==='once')s.on=false;plan(s)}});save();
+openDb().then(d=>{db=d;return loadSongs()}).catch(()=>{$('songCount').textContent='⚠️ This browser can\'t save songs (private window?).';renderScheds()});
+listSpeakers(false);renderScheds();
+</script>
+</body>
+</html>
