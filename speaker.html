@@ -6,7 +6,12 @@
 <meta name="robots" content="noindex">
 <title>Speaker Scheduler</title>
 <meta name="theme-color" content="#101116">
-<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="speaker.webmanifest">
+<link rel="icon" type="image/png" href="speaker-192.png">
+<link rel="apple-touch-icon" href="speaker-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Speaker">
 <style>
 :root{--bg:#101116;--card:#191b23;--line:#2a2d39;--text:#eef0f6;--dim:#9aa0b3;--accent:#ff6a00;--accent2:#ff9a3d;--ok:#28b65c;--bad:#e5484d;--field:#12141a}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f6f3ee;--card:#ffffff;--line:#e4ded4;--text:#1d1f27;--dim:#686e80;--field:#faf8f5}}
@@ -94,11 +99,41 @@ ul.list li:first-child{border-top:0}
 </section>
 
 <section class="card">
+ <h2>🛡️ Don't lose your songs and times</h2>
+ <p class="note" id="persistNote">Checking…</p>
+ <p class="note">Clearing your browser's data (cookies and site data) deletes the songs and times saved here. Make a backup file so you can put everything back in one go.</p>
+ <div class="row"><button id="backup">💾 Download a backup</button><label class="btn" style="flex-direction:row;color:var(--text);cursor:pointer">📂 Restore a backup<input type="file" id="restoreFile" accept=".json,application/json" hidden></label></div>
+ <p class="note" id="backupNote" style="margin-top:8px"></p>
+</section>
+
+<section class="card">
+ <h2>💻 Install it as an app</h2>
+ <ul class="tips">
+  <li><b>Computer (Chrome or Edge):</b> press the install button at the right of the address bar (a screen with an arrow) and choose <b>Install</b>. It gets its own window and icon.</li>
+  <li><b>Android:</b> Chrome menu ⋮ → <b>Add to Home screen</b> → <b>Install</b>.</li>
+  <li><b>iPhone / iPad:</b> Safari share button → <b>Add to Home Screen</b>.</li>
+  <li>When it's installed on a computer, it can usually <b>start itself</b> when it opens, without you pressing Start, so it keeps working after a restart. If it can't, the box at the top tells you to press Start.</li>
+ </ul>
+</section>
+
+<section class="card">
+ <h2>🔄 Stop PC restarts and sleep getting in the way (Windows)</h2>
+ <ul class="tips">
+  <li><b>Updates:</b> Settings → Windows Update → Advanced options → <b>Active hours</b>. Set them to cover the times your music plays, and Windows won't restart for updates then. Or press <b>Pause updates</b> for a week or more around an important day.</li>
+  <li><b>Sign back in after an update:</b> Settings → Accounts → Sign-in options → turn on <b>Use my sign-in info to automatically finish setting up after an update</b>.</li>
+  <li><b>Open the app when the PC starts:</b> install it (above). In Chrome, go to <b>chrome://apps</b>, right-click Speaker Scheduler and tick <b>Start app when you sign in</b>. In Edge, go to <b>edge://apps</b>, press ⋯ on Speaker Scheduler and turn on <b>Auto-start</b>.</li>
+  <li><b>No sleeping:</b> Settings → System → Power → when plugged in, put the device to sleep after <b>Never</b>.</li>
+  <li><b>Mac:</b> System Settings → General → Login Items → add Speaker Scheduler, and in Battery/Energy settings stop it sleeping when plugged in.</li>
+  <li>If the PC was off or restarting when a time came, it plays if the app is back up within 10 minutes. Later than that, it skips to the next time.</li>
+ </ul>
+</section>
+
+<section class="card">
  <h2>💡 Make sure it works</h2>
  <ul class="tips">
   <li>Keep this page open and press <b>Start</b> every time you open it. Browsers only let a page play sound after you've pressed something on it.</li>
   <li>Keep the device on and plugged in, and don't let it go to sleep. The page asks it to keep the screen on while it's started.</li>
-  <li>On phones, keep this page on screen. Phones pause pages in the background.</li>
+  <li>On phones it's best to keep this page on screen. While it's started it plays silent sound in the background, which helps many phones keep it running with the screen off, but some (especially iPhones) still pause it.</li>
   <li>Some Bluetooth speakers turn themselves off when nothing plays for a while. Turn that off on the speaker if you can.</li>
   <li>Press <b>🔔 Test sound</b> before you go, to check it comes out of the speaker.</li>
  </ul>
@@ -119,7 +154,7 @@ let db=null,songs=[];
 function openDb(){return new Promise((res,rej)=>{const r=indexedDB.open('speaker-scheduler',1);r.onupgradeneeded=()=>r.result.createObjectStore('songs',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 const tx=(mode,fn)=>new Promise((res,rej)=>{const t=db.transaction('songs',mode),s=t.objectStore('songs'),out=fn(s);t.oncomplete=()=>res(out&&out.result);t.onerror=()=>rej(t.error)});
 async function loadSongs(){songs=(await tx('readonly',s=>s.getAll())||[]).sort((a,b)=>a.order-b.order);renderSongs()}
-$('files').onchange=async e=>{const fs=[...e.target.files];e.target.value='';let n=songs.length;
+$('files').onchange=async e=>{const fs=[...e.target.files];e.target.value='';let n=songs.length;protect(true);
  for(const f of fs){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);await tx('readwrite',s=>s.put({id,name:f.name.replace(/\.[^.]+$/,''),type:f.type,blob:f,order:n++}))}
  await loadSongs()};
 async function delSong(id){await tx('readwrite',s=>s.delete(id));await loadSongs()}
@@ -144,7 +179,7 @@ async function listSpeakers(ask){const sel=$('speaker');
   if(saved&&[...sel.options].some(o=>o.value===saved))sel.value=saved;
   $('spkNote').textContent=ds.some(d=>d.label)?'Can\'t see your speaker? Make sure it\'s on and paired, then press 🔍 Find speakers again.':'Press 🔍 Find speakers to see your speakers by name. Chrome asks to use the mic just to show their names; nothing is recorded.';
   await useSpeaker(sel.value)}catch(e){$('spkNote').textContent='Couldn\'t list speakers ('+e.name+'). The default speaker will be used.'}}
-async function useSpeaker(id,label){if(!canPick)return;try{await player.setSinkId(id||'');ls.set(LS_SPK,id||'');if(label&&![...$('speaker').options].some(o=>o.value===id)){const o=document.createElement('option');o.value=id;o.textContent=label;$('speaker').appendChild(o)}$('speaker').value=id||''}catch(e){$('spkNote').textContent='Couldn\'t switch to that speaker. Is it still connected?'}}
+async function useSpeaker(id,label){if(!canPick)return;try{await player.setSinkId(id||'');if(keep)keep.setSinkId(id||'').catch(()=>{});ls.set(LS_SPK,id||'');if(label&&![...$('speaker').options].some(o=>o.value===id)){const o=document.createElement('option');o.value=id;o.textContent=label;$('speaker').appendChild(o)}$('speaker').value=id||''}catch(e){$('spkNote').textContent='Couldn\'t switch to that speaker. Is it still connected?'}}
 $('speaker').onchange=()=>useSpeaker($('speaker').value);
 $('findSpk').onclick=()=>listSpeakers(true);
 navigator.mediaDevices&&navigator.mediaDevices.addEventListener&&navigator.mediaDevices.addEventListener('devicechange',()=>listSpeakers(false));
@@ -155,7 +190,7 @@ $('test').onclick=()=>{unlock();const AC=window.AudioContext||window.webkitAudio
 
 // ── playing ──
 let queue=[],qi=0,url=null,fadeT=null,stopT=null,current=null;
-function playIndex(){if(url){URL.revokeObjectURL(url);url=null}
+function playIndex(){setTimeout(media,50);if(url){URL.revokeObjectURL(url);url=null}
  const s=queue[qi];if(!s){stopPlay();return}url=URL.createObjectURL(s.blob);player.src=url;$('nowSong').textContent='🎵 '+s.name+(current&&current.label?' · '+current.label:'');player.play().catch(e=>{setStatus();$('statusMore').textContent='⚠️ The browser blocked the music ('+e.name+'). Press Start and try again.'})}
 function startPlay(s){if(!songs.length)return false;stopPlay(true);current=s;
  queue=s.what==='all'||s.what==='shuffle'?songs.slice():songs.filter(x=>x.id===s.what);if(!queue.length)queue=songs.slice();
@@ -199,9 +234,22 @@ function unlock(){if(player.dataset.unlocked)return;player.dataset.unlocked=1; /
  player.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';player.play().then(()=>player.pause()).catch(()=>{})}
 async function keepAwake(){try{if('wakeLock' in navigator&&document.visibilityState==='visible'&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(armed)keepAwake()});
-$('arm').onclick=()=>{if(armed){armed=false;if(worker){worker.terminate();worker=null}if(wake){wake.release();wake=null}setStatus();return}
- unlock();armed=true;keepAwake();
- worker=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000)'],{type:'text/javascript'})));worker.onmessage=tick;tick();setStatus()};
+// 🤫 while started, a silent sound loops: phones and browsers keep pages that are playing sound running, and it keeps the speaker connection busy
+let keep=null,autoStarted=false;
+function silentUrl(){const n=8000*10,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+ w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
+ new Uint8Array(b,44).fill(128);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+async function startKeep(){if(!keep){keep=new Audio(silentUrl());keep.loop=true}
+ if(canPick&&player.sinkId!==undefined)try{await keep.setSinkId(player.sinkId||'')}catch(e){}
+ await keep.play();media()}
+function media(){if(!('mediaSession' in navigator))return;try{const next=scheds.filter(s=>s.on&&s.next).sort((a,b)=>a.next-b.next)[0];
+ navigator.mediaSession.metadata=new MediaMetadata({title:current?($('nowSong').textContent.replace(/^🎵 /,'')):'Speaker Scheduler',artist:current?'Speaker Scheduler':(next?'Next: '+fmt(next.next):'Waiting'),artwork:[{src:'speaker-512.png',sizes:'512x512',type:'image/png'}]})}catch(e){}}
+function arm(on){if(!on){armed=false;autoStarted=false;if(worker){worker.terminate();worker=null}if(wake){wake.release();wake=null}if(keep)keep.pause();setStatus();return}
+ unlock();armed=true;keepAwake();startKeep().catch(()=>{});protect(true);
+ if(!worker){worker=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000)'],{type:'text/javascript'})));worker.onmessage=tick}tick();setStatus()}
+$('arm').onclick=()=>arm(!armed);
+// after a restart: if the browser lets this page play sound by itself (it usually does for installed apps), start without a tap
+async function tryAutoStart(){if(armed||!scheds.some(s=>s.on&&s.next))return;try{await startKeep();autoStarted=true;arm(true)}catch(e){if(keep)keep.pause()}}
 const MISSED=10*60000; // if the page was closed when it was due, only play if it's less than 10 minutes late
 function tick(){const now=Date.now();let changed=false;
  for(const s of scheds){if(!s.on||!s.next||s.next>now)continue;
@@ -214,7 +262,7 @@ function setStatus(){const box=$('status'),next=scheds.filter(s=>s.on&&s.next).s
  $('arm').textContent=armed?'⏹ Turn off':'▶️ Start: keep this page open and it plays at the right time';$('arm').className=armed?'big':'primary big';
  box.className=armed?'armed':(next?'warn':'');
  if(current){$('statusText').textContent='🎵 Playing'+(current.label?': '+current.label:'');$('statusMore').textContent=''}
- else if(armed&&next){$('statusText').textContent='✅ Ready. Next: '+(next.label||'music')+' in '+left(next.next-Date.now());$('statusMore').textContent=fmt(next.next)+'. Keep this page open.'}
+ else if(armed&&next){$('statusText').textContent='✅ Ready. Next: '+(next.label||'music')+' in '+left(next.next-Date.now());$('statusMore').textContent=fmt(next.next)+'. Keep this page open.'+(autoStarted?' (Started by itself.)':'')}
  else if(armed){$('statusText').textContent='✅ Started';$('statusMore').textContent='Add a time below.'}
  else if(next){$('statusText').textContent='⚠️ Press Start so the music can play';$('statusMore').textContent='Next: '+(next.label||'music')+' at '+fmt(next.next)+'.'}
  else{$('statusText').textContent='Not started yet';$('statusMore').textContent='Add songs and a time, then press Start.'}
@@ -225,6 +273,29 @@ setInterval(()=>{if(!armed)setStatus()},1000);
 scheds.forEach(s=>{if(s.on&&s.next&&s.next<Date.now()-MISSED){s.done=s.next;if(s.repeat==='once')s.on=false;plan(s)}});save();
 openDb().then(d=>{db=d;return loadSongs()}).catch(()=>{$('songCount').textContent='⚠️ This browser can\'t save songs (private window?).';renderScheds()});
 listSpeakers(false);renderScheds();
+
+// ── 🛡️ keep songs and times safe ──
+async function protect(ask){const n=$('persistNote');if(!navigator.storage||!navigator.storage.persisted){n.textContent='This browser can\'t protect saved songs, so make a backup.';return}
+ let ok=await navigator.storage.persisted();if(!ok&&ask)try{ok=await navigator.storage.persist()}catch(e){}
+ n.textContent=ok?'✅ Protected: the browser won\'t delete your songs and times by itself to free up space.':'⚠️ Not protected yet: if the device runs low on space, the browser could delete the songs saved here. Installing it as an app (below) usually fixes this. Back up to be safe.'}
+protect(false);
+const toData=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(blob)});
+$('backup').onclick=async()=>{const n=$('backupNote');n.textContent='Making the backup…';
+ try{const out={app:'speaker-scheduler',v:1,made:new Date().toISOString(),scheds,songs:[]};
+  for(const x of songs)out.songs.push({id:x.id,name:x.name,type:x.type,order:x.order,data:await toData(x.blob)});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));a.download='speaker-scheduler-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();
+  n.textContent='✅ Backup downloaded ('+songs.length+' song'+(songs.length===1?'':'s')+', '+scheds.length+' time'+(scheds.length===1?'':'s')+'). Keep it somewhere safe, like a USB stick or cloud drive.'}catch(e){n.textContent='⚠️ Couldn\'t make the backup ('+e.name+').'}};
+$('restoreFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const n=$('backupNote');n.textContent='Restoring…';
+ try{const d=JSON.parse(await f.text());if(!d||d.app!=='speaker-scheduler')throw new Error('not a Speaker Scheduler backup');
+  const ids={};let order=songs.length,added=0;
+  for(const x of d.songs||[]){const same=songs.find(s=>s.name===x.name);if(same){ids[x.id]=same.id;continue}
+   const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7),blob=await (await fetch(x.data)).blob();
+   await tx('readwrite',st=>st.put({id,name:String(x.name).slice(0,200),type:x.type||blob.type,blob,order:order++}));ids[x.id]=id;added++}
+  let times=0;for(const t of d.scheds||[]){if(scheds.some(s=>s.id===t.id))continue;const c={...t};if(ids[c.what])c.what=ids[c.what];plan(c);if(c.repeat==='once'&&!c.next)c.on=false;scheds.push(c);times++}
+  save();await loadSongs();protect(true);n.textContent='✅ Restored '+added+' song'+(added===1?'':'s')+' and '+times+' time'+(times===1?'':'s')+'. Anything already here was kept.';tryAutoStart()}
+ catch(err){n.textContent='⚠️ Couldn\'t restore that file: '+err.message}};
+if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{}); // lets the installed app open even without internet
+setTimeout(tryAutoStart,600);
 </script>
 </body>
 </html>

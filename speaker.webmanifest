@@ -1,0 +1,16 @@
+{
+  "name": "Speaker Scheduler",
+  "short_name": "Speaker",
+  "description": "Play music on your speaker at a set time and date.",
+  "id": "./speaker.html",
+  "start_url": "./speaker.html",
+  "scope": "./speaker",
+  "display": "standalone",
+  "background_color": "#101116",
+  "theme_color": "#ff6a00",
+  "icons": [
+    { "src": "speaker-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "speaker-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "speaker-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
