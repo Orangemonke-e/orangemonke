@@ -4326,7 +4326,7 @@ const SB={
   download:{t:'someone downloads their icon',help:'Runs right after someone presses ⬇ Download.'},
   share:{t:'someone shares an icon',help:'Runs right after someone shares their icon in the 🌍 Community gallery.'}},
  DO:{msg:{t:'show a message bar',help:'Shows your message in a bar at the top of the page. People can close it with ✕.'},
-  popup:{t:'show a pop-up',help:'Shows your message in a box in the middle of the screen with an OK button. Each person sees the same pop-up at most once a day.'},
+  popup:{t:'show a pop-up',help:'Shows your message in a box in the middle of the screen with an OK button. Each person sees the same pop-up at most once a day, unless you tick “show every time”, then it shows on every visit and refresh.'},
   link:{t:'show a button with a link',help:'Shows a bar with your text and a button that opens a link, like your YouTube channel. The link must start with https://'},
   fx:{t:'turn on an effect',help:'Snow keeps falling while the page is open. Confetti and bananas are a quick burst.'},
   colour:{t:'set the starting monke colour',help:'New visitors start with this fur colour. People who already made an icon keep theirs.'},
@@ -4375,7 +4375,7 @@ const LS_EDIT='mim_last_edit',sbEditing=()=>{const t=+lsGet(LS_EDIT)||0;return D
 const sbStartOk=()=>NEW_VISITOR&&!/^#d=/.test(location.hash)&&!undoStack.length; // only for brand-new visitors who haven't started
 function sbDo(a,from){if(!a||typeof a!=='object')return;const limit=['open','first','date'].includes(from);
  if(a.t==='msg'&&sbText(a.text))sbBar(sbText(a.text));
- else if(a.t==='popup'&&sbText(a.text))sbPopup(sbText(a.text),limit);
+ else if(a.t==='popup'&&sbText(a.text))sbPopup(sbText(a.text),limit&&!a.every);
  else if(a.t==='link'&&sbText(a.text)&&/^https:\/\/[^\s"'<>]{3,300}$/.test(String(a.url||'')))sbBar(sbText(a.text),String(a.url));
  else if(a.t==='fx')sbEffect(String(a.kind||''));
  else if((a.t==='forcehat'||(a.t==='softhat'&&!sbEditing()))&&limit&&!/^#d=/.test(location.hash)&&[...$('hat').options].some(o=>o.value===a.v)){
@@ -4672,6 +4672,7 @@ const SUPABASE_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/di
   if(kind==='when'){if(o.t==='date'){put(sbEl('span',null,'from'),sbInput('date',o.from,v=>{o.from=v}),sbEl('span',null,'to'),sbInput('date',o.to,v=>{o.to=v}));const l=sbEl('label','sb-chk');l.append(sbInput('checkbox',o.yearly,v=>{o.yearly=v}),' every year');put(l)}
    if(o.t==='hat')put(sbSelect(sbHats(),o.v,v=>{o.v=v}));return}
   if(o.t==='msg'||o.t==='popup')put(txt('text','Your message, e.g. New video out now!'));
+  if(o.t==='popup'){const l=sbEl('label','sb-chk');l.append(sbInput('checkbox',o.every,v=>{o.every=v}),' show every time');put(l)}
   if(o.t==='link'){put(txt('text','Text, e.g. Watch my new video'),txt('url','https://…',300))}
   if(o.t==='fx')put(sbSelect([['snow','❄️ snow'],['confetti','🎉 confetti'],['bananas','🍌 falling bananas']],o.kind,v=>{o.kind=v}));
   if(o.t==='colour'){if(!o.c)o.c='#ff6a00';put(sbInput('color',o.c,v=>{o.c=v}))}
@@ -4684,7 +4685,7 @@ const SUPABASE_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/di
  const sbOpt=(list,v)=>(list.find(o=>o[0]===v)||[,v||'?'])[1];
  function sbSay(x){const w=x.when||{},q=t=>'“'+sbText(t,60)+(String(t||'').length>60?'…':'')+'”';
   const when=w.t==='date'?'it\'s '+sbFmt(w.from)+' – '+sbFmt(w.to)+(w.yearly?' (every year)':' '+(w.from||'').slice(0,4)):w.t==='hat'?'someone picks '+sbOpt(sbHats(),w.v):(SB.WHEN[w.t]||{t:'?'}).t;
-  const dos=(x.do||[]).map(a=>a.t==='msg'?'show a message '+q(a.text):a.t==='popup'?'show a pop-up '+q(a.text):a.t==='link'?'show a button '+q(a.text)+' → '+sbText(a.url,50):a.t==='fx'?'turn on '+({snow:'❄️ snow',confetti:'🎉 confetti',bananas:'🍌 bananas'}[a.kind]||'an effect')
+  const dos=(x.do||[]).map(a=>a.t==='msg'?'show a message '+q(a.text):a.t==='popup'?'show a pop-up '+q(a.text)+(a.every?' (every time)':''):a.t==='link'?'show a button '+q(a.text)+' → '+sbText(a.url,50):a.t==='fx'?'turn on '+({snow:'❄️ snow',confetti:'🎉 confetti',bananas:'🍌 bananas'}[a.kind]||'an effect')
    :a.t==='colour'?'start new visitors with the colour '+(a.c||''):a.t==='starthat'?'start new visitors with '+sbOpt(sbHats(),a.v):a.t==='forcehat'?'put '+sbOpt(sbHats(),a.v)+' on everyone':a.t==='softhat'?'put '+sbOpt(sbHats(),a.v)+' on everyone who isn\'t editing':a.t==='startbg'?'start new visitors with the '+sbOpt(sbBgs(),a.v)+' background':a.t==='randombg'?'give new visitors a random background':'?');
   return['WHEN '+when,dos.length?'→ '+dos.join(', '):'→ (no DO blocks yet)']}
  function sbStatus(x){const L=sbLive.find(l=>l.id&&l.id===x.id)||sbLive.find(l=>sbCore(l)===sbCore(x));
