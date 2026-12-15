@@ -812,7 +812,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area
    <p class="hint" style="margin:6px 0 0">“Save and try it” only changes the 🧪 early access page, so you can test your blocks first. “Publish” makes them run for everyone.</p></div>
  </div>
 </div>
-<div class="install-backdrop cm-pop" id="sbPopup" hidden role="dialog" aria-modal="true"><div class="install-card" style="text-align:center"><p id="sbPopupText" style="font-size:16px;margin:4px 0 14px;white-space:pre-wrap"></p><button type="button" class="btn primary" id="sbPopupOk">OK</button></div></div>
+<div class="install-backdrop cm-pop" id="sbPopup" hidden role="dialog" aria-modal="true"><div class="install-card" style="text-align:center"><p id="sbPopupText" style="font-size:16px;margin:4px 0 14px;white-space:pre-wrap"></p><div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap"><span id="sbPopupLinks" style="display:contents"></span><button type="button" class="btn primary" id="sbPopupOk">OK</button></div></div></div>
 <div class="upd-bar" id="updBar" hidden role="status"><span id="updText">🆕 A new update is out!</span><button type="button" class="btn small primary" id="updGo">Reload</button><button type="button" class="btn small" id="updNo" aria-label="Not now">✕</button></div>
 <div class="tour-invite" id="tourInvite" hidden role="dialog" aria-labelledby="tourInviteTitle"><b id="tourInviteTitle">👋 New here?</b><p>Take a 1-minute tour of everything you can make.</p><div><button type="button" class="btn small primary" id="tourYes">🎓 Show me around</button><button type="button" class="btn small" id="tourNo">No thanks</button></div></div>
 <div class="install-backdrop" id="setPop" hidden role="dialog" aria-modal="true" aria-labelledby="setTitle">
@@ -851,7 +851,13 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area
 </div>
 <section class="notes" id="update-notes"><div class="notes-box">
  <h2>📝 Update notes</h2><p class="hint">What's new and what's been patched. Newest first.</p>
- <details class="release" open><summary>v144 <span class="tag new">New</span><span class="date" data-time="2026-12-12T10:16:02Z">12 Dec 2026</span></summary>
+ <details class="release" open><summary>v145 <span class="tag new">New</span><span class="date" data-time="2026-12-15T16:01:45Z">15 Dec 2026</span></summary>
+  <h3>Changed</h3>
+  <ul>
+   <li>🔗 Links in Orangemonke's pop-ups and message bars now show as an “Open” button instead of the long web address.</li>
+  </ul>
+ </details>
+ <details class="release"><summary>v144<span class="date" data-time="2026-12-12T10:16:02Z">12 Dec 2026</span></summary>
   <h3>Added</h3>
   <ul>
    <li>🧩 Site blocks: new “put a hat on everyone (unless they're editing)” block. If you changed your monke in the last 30 minutes, your own hat stays on when you refresh the page.</li>
@@ -4370,13 +4376,18 @@ function sbEffect(kind){if(!['snow','confetti','bananas'].includes(kind)||sbFx[k
    else if(kind==='confetti'){x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}
    else{x.save();x.translate(p.x,p.y);x.rotate(p.r*.3);x.font=(p.s*3)+'px serif';x.fillText('🍌',0,0);x.restore()}}
   if(burst&&age>5000){c.remove();delete sbFx[kind];return}requestAnimationFrame(tick)})(t0)}
-function sbBar(text,link){const box=$('sbBars');if([...box.children].some(e=>e.dataset.k===text+(link||'')))return;
+// 🔗 links typed into a message become an “Open” button instead of showing the long address
+function sbLinks(text){const urls=[];const t=String(text).replace(/https:\/\/[^\s"'<>]{3,300}/g,u=>{u=u.replace(/[.,!?)]+$/,'');if(urls.length<3)urls.push(u);return' '}).replace(/[ \t]{2,}/g,' ').replace(/ *\n */g,'\n').trim();return{text:t,urls}}
+function sbOpenBtn(url,label,small){const a=document.createElement('a');a.className='btn primary'+(small?' small':'');a.href=url;a.target='_blank';a.rel='noopener';a.style.textDecoration='none';a.textContent=label||'Open';return a}
+function sbBar(text,link){if(!link){const L=sbLinks(text);if(L.urls.length){text=L.text||'🔗';link=L.urls[0]}}const box=$('sbBars');if([...box.children].some(e=>e.dataset.k===text+(link||'')))return;
  const b=document.createElement('div');b.className='sb-bar';b.dataset.k=text+(link||'');const s=document.createElement('span');s.textContent=text;b.appendChild(s);
- if(link){const a=document.createElement('a');a.className='btn small primary';a.href=link;a.target='_blank';a.rel='noopener';a.textContent='Open';b.appendChild(a)}
+ if(link)b.appendChild(sbOpenBtn(link,'Open',true));
  const x=document.createElement('button');x.type='button';x.className='btn small';x.textContent='✕';x.setAttribute('aria-label','Close');x.onclick=()=>b.remove();b.appendChild(x);box.appendChild(b)}
 function sbPopup(text,limit){const k='mim_sb_pop_'+text.length+'_'+[...text].reduce((h,ch)=>(h*31+ch.charCodeAt(0))|0,7),day=new Date().toDateString();
  if(limit){try{if(localStorage.getItem(k)===day)return;localStorage.setItem(k,day)}catch(e){}}
- const p=$('sbPopup');$('sbPopupText').textContent=text;p.hidden=false;$('sbPopupOk').focus()}
+ const p=$('sbPopup'),L=sbLinks(text),box=$('sbPopupLinks');$('sbPopupText').textContent=L.text;$('sbPopupText').hidden=!L.text;box.innerHTML='';
+ L.urls.forEach((u,i)=>box.appendChild(sbOpenBtn(u,L.urls.length>1?'Open link '+(i+1):'Open')));
+ $('sbPopupOk').classList.toggle('primary',!L.urls.length);p.hidden=false;(box.firstChild||$('sbPopupOk')).focus()}
 // ✏️ when this person last changed their monke themselves (not a site block), so “unless they're editing” blocks can leave them alone
 const LS_EDIT='mim_last_edit',sbEditing=()=>{const t=+lsGet(LS_EDIT)||0;return Date.now()-t<30*60*1000};
 {const mark=e=>{if(!e.isTrusted)return;const t=e.target;if(!(t instanceof Element))return;
