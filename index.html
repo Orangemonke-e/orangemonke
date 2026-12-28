@@ -276,7 +276,7 @@ footer a{color:var(--accent);text-decoration:none}footer a:hover{text-decoration
 [data-theme=light] footer{color:#7d8394}
 .gallery{padding-top:0}.gallery[hidden],.gal-share[hidden],.gal-tabs[hidden]{display:none}.gal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}.gal-head h2{font-size:16px;margin:0 0 4px}.gal-head .hint{margin:0}
 .acct{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#fff;border:2px solid var(--line);flex:none}
-.acct .who{display:flex;flex-direction:column;line-height:1.25;min-width:0}.acct .who b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}.acct .who small{color:var(--muted);font-size:12px}
+.acct .who{display:flex;flex-direction:column;line-height:1.25;min-width:0}.acct .who b{font-size:14px;line-height:1.55;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}.acct .who small{color:var(--muted);font-size:12px}
 .avatar-btn{position:relative;padding:0;border:0;background:none;cursor:pointer;border-radius:50%;flex:none}.avatar-btn .avatar{display:block}
 .avatar-edit{position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--panel)}
 .avatar-btn:hover .avatar{outline:2px solid var(--accent);outline-offset:1px}
@@ -865,7 +865,14 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area
 </div>
 <section class="notes" id="update-notes"><div class="notes-box">
  <h2>📝 Update notes</h2><p class="hint">What's new and what's been patched. Newest first.</p>
- <details class="release" open><summary>v148 <span class="tag new">New</span><span class="date" data-time="2026-12-28T21:23:56Z">28 Dec 2026</span></summary>
+ <details class="release" open><summary>v149 <span class="tag new">New</span><span class="date" data-time="2026-12-28T22:12:55Z">28 Dec 2026</span></summary>
+  <h3>Changed</h3>
+  <ul>
+   <li>👑 Orangemonke's name now has an Owner tag. The rest of the team still has Admin.</li>
+   <li>The bottom of that little tag isn't cut off any more.</li>
+  </ul>
+ </details>
+ <details class="release"><summary>v148<span class="date" data-time="2026-12-28T21:23:56Z">28 Dec 2026</span></summary>
   <h3>Changed</h3>
   <ul>
    <li>The line at the bottom of the page now says which company Orangemonke isn't.</li>
@@ -4773,13 +4780,15 @@ const SUPABASE_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/di
    const r=await sb.from('reports').select('post_id').eq('reporter_id',me.id);if(r.data)r.data.forEach(x=>reported.add(x.post_id))}
   renderAcct();if(!quiet)loadPosts(true);if(cmPost)openComments(cmPost);linkPush();touchSeen();loadRoles().then(()=>{eaCheck();subStatus();subAdminCount();inboxUser()});if(!quiet&&me)setTimeout(checkMyBadges,3000);
  }
+ // 👑 Orangemonke's tag says Owner, the rest of the team's says Admin (only a label: the database decides who can do what)
+ const adminTag=p=>el('span','admin-tag',p.username==='orangemonke'?'👑 Owner':'Admin');
  function renderAcct(){
   const bar=$('acctBar');bar.innerHTML='';$('hdrSignIn').hidden=!!me||LIVE;
   if(!me){if(tab!=='all'){tab='all';document.querySelectorAll('#galTabs .btn[data-tab]').forEach(o=>o.classList.toggle('sel',o.dataset.tab==='all'))}
    const b=el('button','btn small primary','Sign in / Create account');b.type='button';b.onclick=()=>openAcct('in');bar.appendChild(b);$('galShare').hidden=true;$('galTabs').hidden=true;renderSetAcct();return}
   const p=profile||{username:'…',display_name:'…'};
   bar.appendChild(avatarImg(p.avatar_path));
-  const who=el('div','who'),name=el('b',null,p.display_name);who.classList.add('linkish');who.title='See your profile';who.onclick=()=>openProfile(me.id);if(p.is_admin)name.appendChild(el('span','admin-tag','Admin'));
+  const who=el('div','who'),name=el('b',null,p.display_name);who.classList.add('linkish');who.title='See your profile';who.onclick=()=>openProfile(me.id);if(p.is_admin)name.appendChild(adminTag(p));
   who.appendChild(name);who.appendChild(el('small',null,'@'+p.username));bar.appendChild(who);
   const st=el('button','btn small','⚙️ Account');st.type='button';st.title='Change your picture, name and description, or sign out';st.onclick=()=>openSettings();bar.appendChild(st);
   $('galShare').hidden=false;$('galTabs').hidden=false;$('tabReported').hidden=!p.is_admin;$('tabFollowing').hidden=!followsOn;
@@ -4796,7 +4805,7 @@ const SUPABASE_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/di
   if(!me){box.appendChild(el('p','hint','Sign in to share icons, like, comment and follow people.'));
    const b=el('button','btn primary','Sign in / Create account');b.type='button';b.onclick=()=>{closeSettings();if(sb)openAcct('in');else{const g=$('gallery');if(g)g.scrollIntoView({behavior:'smooth'})}};box.appendChild(b);return}
   const p=profile||{username:'…',display_name:'…'};
-  const who=el('div','set-who');who.appendChild(avatarImg(p.avatar_path));const t=el('div');const nb=el('b',null,p.display_name);if(p.is_admin)nb.appendChild(el('span','admin-tag','Admin'));t.appendChild(nb);t.appendChild(el('small',null,'@'+p.username+' · your username can\'t be changed'));who.appendChild(t);box.appendChild(who);
+  const who=el('div','set-who');who.appendChild(avatarImg(p.avatar_path));const t=el('div');const nb=el('b',null,p.display_name);if(p.is_admin)nb.appendChild(adminTag(p));t.appendChild(nb);t.appendChild(el('small',null,'@'+p.username+' · your username can\'t be changed'));who.appendChild(t);box.appendChild(who);
   const field=(label)=>{const f=el('div','set-field');f.appendChild(el('label',null,label));box.appendChild(f);return f};
   const btn=(parent,t,f,cls)=>{const b=el('button','btn small'+(cls?' '+cls:''),t);b.type='button';b.onclick=f;parent.appendChild(b);return b};
   if(pics){const f=field('Profile picture'),row=el('div','set-btns');f.appendChild(row);
@@ -5417,7 +5426,7 @@ const SUPABASE_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/di
   let r=await sb.from('profiles').select(fields+(followsOn?',bio':'')).eq('id',userId).maybeSingle();
   if(noFollowsYet(r.error))r=await sb.from('profiles').select(fields).eq('id',userId).maybeSingle();
   if(pfUser!==userId)return;const pr=r.data;if(!pr){$('pfName').textContent='Profile not found';return}
-  $('pfAvatar').src=avatarUrl(pr.avatar_path);$('pfName').textContent=pr.display_name;if(pr.is_admin)$('pfName').appendChild(el('span','admin-tag','Admin'));
+  $('pfAvatar').src=avatarUrl(pr.avatar_path);$('pfName').textContent=pr.display_name;if(pr.is_admin)$('pfName').appendChild(adminTag(pr));
   $('pfUser').textContent='@'+pr.username+(pr.banned?' · banned':'');
   // 🛡️ admins see when someone was last online
   if(profile&&profile.is_admin&&!(me&&me.id===userId))sb.from('last_seen').select('seen_at').eq('user_id',userId).maybeSingle().then(({data,error})=>{if(pfUser!==userId||error)return;
