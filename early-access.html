@@ -865,7 +865,13 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area
 </div>
 <section class="notes" id="update-notes"><div class="notes-box">
  <h2>📝 Update notes</h2><p class="hint">What's new and what's been patched. Newest first.</p>
- <details class="release" open><summary>v149 <span class="tag new">New</span><span class="date" data-time="2026-12-28T22:12:55Z">28 Dec 2026</span></summary>
+ <details class="release" open><summary>v150 <span class="tag new">New</span><span class="date" data-time="2026-12-31T22:05:14Z">31 Dec 2026</span></summary>
+  <h3>Changed</h3>
+  <ul>
+   <li>🎙️ The Live PNGtuber no longer asks for the mic's noise remover, which could make your voice sound muffled or robotic in OBS. If background noise makes your monke talk, turn Sensitivity down a bit.</li>
+  </ul>
+ </details>
+ <details class="release"><summary>v149<span class="date" data-time="2026-12-28T22:12:55Z">28 Dec 2026</span></summary>
   <h3>Changed</h3>
   <ul>
    <li>👑 Orangemonke's name now has an Owner tag. The rest of the team still has Admin.</li>
@@ -5948,7 +5954,7 @@ if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.registe
   if(env>t*.8){talkT=now;send(false)}}
  async function startMic(auto){
   try{if(stream)stream.getTracks().forEach(t=>t.stop());if(proc){proc.disconnect();proc=null}
-   const dev=$('liveDevice').value;stream=await navigator.mediaDevices.getUserMedia({audio:{deviceId:dev?{exact:dev}:undefined,echoCancellation:false,noiseSuppression:true,autoGainControl:false}}) // no auto gain: it turns the mic down during a long scream;
+   const dev=$('liveDevice').value;stream=await navigator.mediaDevices.getUserMedia({audio:{deviceId:dev?{exact:dev}:undefined,echoCancellation:false,noiseSuppression:false,autoGainControl:false}}) // no auto gain: it turns the mic down during a long scream. No noise suppression: it may make the mic sound muffled in OBS too;
    ac=ac||newListenCtx();await ac.resume();
    const src=ac.createMediaStreamSource(stream);proc=await levelNode(ac,src);micOn=true;
    $('liveMic').textContent='🎙️ Mic is on';$('liveMic').classList.remove('primary');$('liveTip').textContent='Talk into your mic and your monke talks with you. Press H to hide or show the controls.';
